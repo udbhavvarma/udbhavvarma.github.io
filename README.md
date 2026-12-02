@@ -56,3 +56,11 @@ JavaScript syntax and internal anchors were checked. Browser checks covered desk
 ## Hero simplification — 1 November 2026
 
 The opening has a two-line headline, one short description and one action. The redundant rotating project cards, scope strip, secondary action and repeated role copy were removed from the hero. All four product demos remain in Selected projects. The terminal is collapsed by default beneath the workbench. `hero.css` holds the scoped introduction and terminal-disclosure layout.
+
+## Drizzle featured project — 2 December 2026
+
+Selected projects now opens with Drizzle, followed by Auxiliaire, Low Cortisol UX and Delivery Delegate. FunAuth has been removed from the catalogue, story chapters, preview and terminal listings. Drizzle is the initial story and supports the `#drizzle` deep link.
+
+`drizzle/index.html` is a self-contained export of Drizzle's sample workspace, with fictional conversations and adjustable scenario assumptions. It runs locally in the visitor's browser without account access, Firebase or Groq calls. The connected MVP is a separate app; this static export does not offer live account creation or ingestion. Regenerate it from `../moonshots-journey-lab` with `node scripts/export-portfolio.mjs ../udbhavvarma.github.io/drizzle`.
+
+Validation covered project order, internal anchors, JavaScript syntax, the embedded evidence tabs and the round trip from portfolio to sample workspace and back.

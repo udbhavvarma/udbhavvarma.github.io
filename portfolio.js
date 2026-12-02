@@ -33,6 +33,14 @@
 /* Each chapter is an editorial reconstruction, not a live product session. */
 (() => {
   const stories = {
+    'drizzle': {
+      name: 'Drizzle', chapters: [
+        ['The conversation ends. The question remains.', 'An AI assistant can keep a conversation going without helping someone finish a booking or purchase. A conversion dashboard shows the drop-off, but not the exchange behind it.', 'The opening', 'Connect what people said with what happened next.', 'A stalled booking', 'A table offered. A booking never made.', [['The gap', 'Which conversation deserves a closer look?']]],
+        ['Keep evidence separate from explanation.', 'I connected recorded milestones to conversation transcripts. Errors and delays are observable signals; an AI evaluation suggests what to investigate, without claiming to know why someone left.', 'The tradeoff', 'Useful hypotheses still need a human review and a real experiment.', 'A product decision', 'Start with the exchange, not a verdict.', [['Recorded', 'Events, tool errors and response times'], ['Suggested', 'Possible friction, linked to a message']]],
+        ['From drop-off to the exact exchange.', 'The MVP includes project setup, conversation imports, a conversion funnel and message-level AI evaluations. A separate Scenario Lab lets people explore fictional journeys and adjustable recovery assumptions.', 'Built today · early MVP', 'This public workspace uses sample data. Connected accounts require the separate app.', 'An investigation workspace', 'Open the conversation behind the number.', [['Inspect', 'A funnel, the affected sessions and their messages'], ['Explore', 'Scenario assumptions, clearly labelled as fictional']]],
+        ['Does the finding change what a team does?', 'The next test is whether a product team can find a useful issue in its own conversations, trace it to evidence and choose a change worth testing.', 'Next test · not a reported result', 'Measure investigation time and finding usefulness before claiming conversion impact.', 'A validation plan', 'An insight is useful when it guides a test.', [['Review', 'Supported findings and false positives'], ['Measure next', 'Time to a useful investigation']]],
+      ],
+    },
     'auxiliaire': {
       name: 'Auxiliaire', chapters: [
         ['The meeting ends. The context scatters.', 'A decision lives in a conversation, its follow-up in a task list. Later, the reason behind it is hard to recover.', 'The opening', 'Keep the reason attached to the next step.', 'Meeting notes', '“Let’s go with the second option.”', [['The missing piece', 'What did we decide—and why?']]],
@@ -47,14 +55,6 @@
         ['Improve the layer people already use.', 'I cannot redesign every portal. I can build a browser companion that preserves progress and helps people prepare what the portal needs.', 'The tradeoff', 'Portal-specific adapters need care as the underlying pages change.', 'A product decision', 'Work around the friction.', [['Keep', 'The existing portal'], ['Add', 'Local recovery + autofill + document tools']]],
         ['Leave a way back in.', 'The extension combines a local vault, portal adapters, and form assistance. Separate document tools help prepare uploads before submission.', 'Built today', 'Data stays in the browser. Passwords are excluded from saved drafts.', 'A recovery path', 'Resume the form.', [['Restore', 'Previously saved fields'], ['Prepare', 'Resize a document for upload']]],
         ['Recovery has to survive reality.', 'I’d test timeouts, changed fields, and interrupted saves across supported portals. A reassuring message is only useful if the right data comes back.', 'Next test · not a reported result', 'Can people resume accurately after an interruption?', 'A reliability checklist', 'What came back?', [['Check', 'Correct values · correct fields'], ['Watch', 'Portal changes · save failures']]],
-      ],
-    },
-    'funauth': {
-      name: 'FunAuth', chapters: [
-        ['Some products start with curiosity.', 'A gesture can be familiar, expressive, and memorable. I wanted to explore what happens when a sequence of movements becomes an interface.', 'The opening', 'Make a technical interaction feel physical and playful.', 'An interaction sketch', 'A signature you can perform.', [['Try', 'A hand gesture. A wink. A sequence.']]],
-        ['Make the recognition visible.', 'Uncertain recognition is frustrating when the interface stays silent. I chose step-by-step feedback and on-device processing so people can see what is happening.', 'The tradeoff', 'Clear feedback helps usability; it does not establish security.', 'A product decision', 'Show what the system sees.', [['Keep local', 'Camera processing'], ['Make visible', 'Recognized steps + hold progress']]],
-        ['Turn movement into a sequence.', 'Hand and face recognition feed timed challenges. The interface shows progress through the sequence and provides a local session experience.', 'Built today', 'An experimental interaction. Production authentication needs stronger verification.', 'A sample sequence', 'One step at a time.', [['01', 'Peace sign + wink'], ['02', 'Point + raised eyebrows'], ['03', 'Fist · hold to complete']]],
-        ['Can people tell why it missed?', 'I’d observe completion, retries, and where people hesitate across lighting and camera conditions. The next iteration should make recognition failures easier to recover from.', 'Next test · not a reported result', 'Separate interaction quality from the work needed for secure authentication.', 'An observation plan', 'Watch the hesitation.', [['Measure', 'Completion · retries · time per step'], ['Investigate', 'Lighting · camera · unclear feedback']]],
       ],
     },
     'delivery-delegate': {
@@ -74,7 +74,7 @@
   const steps = [...root.querySelectorAll('[data-story-step]')];
   const prev = document.getElementById('story-prev');
   const next = document.getElementById('story-next');
-  let product = 'auxiliaire';
+  let product = 'drizzle';
   let chapter = 0;
   function render(syncLocation = false) {
     const story = stories[product];
@@ -270,4 +270,13 @@
       status.textContent = 'Could not copy automatically. Select the address above, or use the email link.';
     }
   });
+})();
+
+/* Drizzle preview: fixed fictional evidence, with no backend or AI requests. */
+(() => {
+  const views = [...document.querySelectorAll('[data-drizzle-view]')];
+  views.forEach(button => button.addEventListener('click', () => {
+    views.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    document.querySelectorAll('[data-drizzle-panel]').forEach(panel => { panel.hidden = panel.dataset.drizzlePanel !== button.dataset.drizzleView; });
+  }));
 })();
