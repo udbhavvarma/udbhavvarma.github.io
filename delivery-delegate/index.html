@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Delivery Delegate — case study</title>
+    <meta name="description" content="How I looked at the delivery-OTP handover problem, what I built, why it couldn't work alone, and what I'd build instead.">
+    <meta property="og:title" content="Delivery Delegate — case study" />
+    <meta property="og:description" content="How I looked at the delivery-OTP handover problem, what I built, why it couldn't work alone, and what I'd build instead." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://udbhavvarma.github.io/delivery-delegate/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+    <link rel="canonical" href="https://udbhavvarma.github.io/delivery-delegate/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="case-study.css" />
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a href="/">← Udbhav Varma</a></header>
+
+<main id="main">
+    <article>
+        <header class="intro">
+            <p class="eyebrow">Case study · Concept, prototype, and what stopped it</p>
+            <h1>Who's collecting the parcel?</h1>
+            <p class="lede">In a house where four people order online, the person at the door and the person with the delivery OTP are often not the same. This is how I looked at that problem, what I built, why it couldn't work as an app on its own, and what I'd build instead.</p>
+        </header>
+
+        <section aria-labelledby="s1">
+            <h2 id="s1">The moment</h2>
+            <p>Someone in my family orders something. The parcel arrives in the afternoon. Whoever is home goes to the door, and the rider asks for the OTP. The code went to the person who placed the order, who is in a meeting, away from their phone, or, in my sister's case, asleep in another country.</p>
+            <p>So the person at home starts calling. The rider has been told not to hand over without the code, so he waits, then has to move on to his next drop. Sometimes the parcel comes back the next day; sometimes it doesn't.</p>
+            <p>Nobody did anything wrong. The rider followed the rule, the person at home was ready, and the person who ordered was just busy. It's still an uncomfortable few minutes for all three.</p>
+        </section>
+
+        <section aria-labelledby="s2">
+            <h2 id="s2">Why it keeps happening</h2>
+            <p>The delivery OTP ties a parcel to the person who ordered it. That's a good fraud check. But households don't work that way: one person orders, someone else is home, and the code is on the wrong phone.</p>
+            <p>Three people pay for that mismatch:</p>
+            <ul>
+                <li><strong>The rider</strong> loses time at the door and sometimes a delivery attempt.</li>
+                <li><strong>The person at home</strong> is stuck chasing a code they don't have.</li>
+                <li><strong>The person who ordered</strong> gets interrupted, or gets their parcel a day late.</li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="s3">
+            <h2 id="s3">What I built first</h2>
+            <p>My first answer was an app: the person who ordered nominates a collector in advance, the collector accepts an invite, and the courier can look up whether a handover is approved.</p>
+            <p>I built a working prototype of that flow: separate roles for the recipient, the collector and the rider, invitations that expire, the option to revoke access, and a log of every change. It was careful work.</p>
+        </section>
+
+        <section aria-labelledby="s4">
+            <h2 id="s4">Where it hit the wall</h2>
+            <p>Then the obvious question: who decides whether the rider hands the parcel over? Not me, and not the household. The courier does, and the courier's rule is the OTP.</p>
+            <p>Without the delivery platform agreeing to accept a second check, an "approved collector" in my app still can't get the parcel. The rider has no reason to open my app, and the code is still on the wrong phone. At that point the app was a WhatsApp message with extra steps.</p>
+            <p class="lesson"><strong>The lesson:</strong> this product only works inside the platform that owns the handover, not beside it. I should have tested that before building roles and audit logs. A conversation with someone who runs last-mile operations would have told me in a day.</p>
+        </section>
+
+        <section aria-labelledby="s5">
+            <h2 id="s5">What I'd build instead</h2>
+            <p>If I were the PM on a delivery platform, this would be a small feature on the order-tracking page: <strong>"Someone else collecting?"</strong></p>
+            <ul>
+                <li>Before the parcel is out for delivery, the person who ordered adds a collector's name and phone number.</li>
+                <li>The collector gets their own one-time code for that parcel only, valid that day.</li>
+                <li>The rider's app shows who is approved to collect, and who approved them.</li>
+                <li>The person who ordered is told the moment it's handed over.</li>
+            </ul>
+
+            <div class="walk" id="walkthrough" role="group" aria-label="Walkthrough: today compared with a nominated collector">
+                <div class="walk-cols">
+                    <div class="walk-col">
+                        <h3>Today</h3>
+                        <ol data-col="today">
+                            <li>Parcel out for delivery. OTP sent to the person who ordered.</li>
+                            <li>Rider arrives. Mum is home; the order is Didi's.</li>
+                            <li>Didi is asleep in another time zone. Calls go unanswered.</li>
+                            <li>The rider can't hand over without the code. He waits, then leaves.</li>
+                            <li>Another attempt tomorrow. Everyone's day got worse.</li>
+                        </ol>
+                    </div>
+                    <div class="walk-col walk-col-new">
+                        <h3>With a nominated collector</h3>
+                        <ol data-col="new">
+                            <li>Before dispatch, Didi taps 'Someone else collecting?' and adds Mum.</li>
+                            <li>Mum gets her own one-time code for this parcel.</li>
+                            <li>Rider's app shows: Collector — Mum, approved by Didi.</li>
+                            <li>Mum reads out her code. Handover recorded.</li>
+                            <li>Didi gets a note: 'Collected by Mum at 2:14 pm.'</li>
+                        </ol>
+                    </div>
+                </div>
+                <p class="walk-caption">Same security check. A different person allowed to pass it.</p>
+                <div class="walk-controls">
+                    <button type="button" id="walk-next">Next step</button>
+                    <button type="button" id="walk-reset">Start over</button>
+                    <span class="walk-status" id="walk-status">Step 0 of 5</span>
+                </div>
+                <div class="sr-only" id="walk-live" aria-live="polite"></div>
+            </div>
+
+            <p>And the guardrails, because the OTP exists for a reason:</p>
+            <ul>
+                <li>Nominations close once the parcel is out for delivery.</li>
+                <li>High-value items, or ones flagged for fraud risk, still need the original code.</li>
+                <li>One collector per parcel, and the person who ordered can cancel any time before handover.</li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="s6">
+            <h2 id="s6">How I'd know it works</h2>
+            <p>I'd run it as an opt-in pilot in one city for four weeks, and watch:</p>
+            <ul>
+                <li><strong>First-attempt delivery rate</strong> for parcels with a nominated collector, compared with similar parcels without one.</li>
+                <li><strong>Time the rider spends at the door.</strong></li>
+                <li><strong>Support contacts</strong> about not being able to share an OTP.</li>
+                <li><strong>The guardrail:</strong> wrong-person handovers and fraud claims must not go up. If they do, the feature stops, whatever the other numbers say.</li>
+            </ul>
+            <p>I don't have these numbers. That's the point of the pilot.</p>
+        </section>
+
+        <section aria-labelledby="s7">
+            <h2 id="s7">What a household can do today</h2>
+            <p>Until a platform builds this, the cheapest fix is to stop the code from getting stuck on one phone. An iPhone Shortcut (or an Android SMS-forwarding rule) can automatically forward any message containing "delivery" and "OTP" to the family group. It's not elegant, but it removes the phone call.</p>
+        </section>
+
+        <section aria-labelledby="s8">
+            <h2 id="s8">What I took from it</h2>
+            <ul>
+                <li><strong>Find who controls the decision before you build.</strong> The handover rule belonged to the courier. Everything I built sat downstream of a "yes" I didn't have.</li>
+                <li><strong>A precise problem is still worth writing down.</strong> The prototype didn't ship, but the problem statement, the guardrails and the pilot metrics are what I'd bring to a platform team.</li>
+                <li><strong>Honest beats impressive.</strong> A case study that says where it stopped is more useful than a landing page that implies it's live.</li>
+            </ul>
+        </section>
+
+        <section class="now" aria-labelledby="s9">
+            <h2 id="s9">What I'm building now</h2>
+            <div class="cards">
+                <a class="card" href="https://drizzle-insights.vercel.app/">
+                    <span class="card-name">Drizzle</span>
+                    <span class="card-line">Is your AI assistant actually helping your customers?</span>
+                </a>
+                <a class="card" href="https://auxiliaire-os.vercel.app/">
+                    <span class="card-name">Auxiliaire</span>
+                    <span class="card-line">Never lose the 'why' behind a decision.</span>
+                </a>
+            </div>
+        </section>
+    </article>
+</main>
+<footer class="foot"><a href="/">← Udbhav Varma</a></footer>
+<script src="walkthrough.js"></script>
+</body>
+</html>
