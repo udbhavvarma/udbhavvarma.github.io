@@ -3057,7 +3057,7 @@
     <link rel="stylesheet" href="portfolio.css?v=portfolio-20261101" />
     <link rel="stylesheet" href="hero.css?v=portfolio-20261101b" />
     <link rel="stylesheet" href="unslop.css?v=20261206" />
-    <link rel="stylesheet" href="personality.css?v=20261206k" />
+    <link rel="stylesheet" href="personality.css?v=20261206o" />
     <noscript>
         <style>
             .reveal,
@@ -3166,12 +3166,17 @@
                     <div class="intro-actions"><a class="intro-primary" href="#experience">Explore my work <span aria-hidden="true">↗</span></a></div>
                 </div>
                 <div class="hero-stage" aria-hidden="true">
-                    <div class="hero-figures">
-                        <div class="hero-figure" data-verb="shape" data-figure="format"></div>
-                        <div class="hero-figure" data-verb="build" data-figure="exploded"></div>
-                        <div class="hero-figure" data-verb="scale" data-figure="relay"></div>
-                    </div>
-                    <p class="hero-stage-caption"><span data-verb="shape">Shape: a messy ask, squared into a clear spec</span><span data-verb="build">Build: the first version, layer by layer</span><span data-verb="scale">Scale: one path at a time, to a million users</span></p>
+                    <svg class="hero-path" viewBox="0 0 580 560">
+                        <path id="hero-path-line" d="M140 178 L262 228 M292 346 L420 386" />
+                        <circle class="hero-node" data-stop="shape" cx="140" cy="178" r="3" />
+                        <circle class="hero-node" data-stop="build" cx="262" cy="228" r="3" />
+                        <circle class="hero-node" cx="292" cy="346" r="3" />
+                        <circle class="hero-node" data-stop="scale" cx="420" cy="386" r="3" />
+                        <circle class="hero-runner" r="4.5" cx="140" cy="178" />
+                    </svg>
+                    <div class="hero-figure" data-verb="shape" data-figure="format"></div>
+                    <div class="hero-figure" data-verb="build" data-figure="exploded"></div>
+                    <div class="hero-figure" data-verb="scale" data-figure="relay"></div>
                 </div>
             </div>
         </section>
@@ -3299,7 +3304,7 @@
                         <button type="button" data-story="drizzle" aria-label="Read Drizzle product story" aria-pressed="true" aria-controls="decision-board">
                             
                             <strong>Drizzle</strong><span class="project-choice-promise">Is your AI assistant actually helping customers?</span>
-                            <span class="project-choice-description">Drop in a support bot’s chat logs and get a plain-English report card: who it helped, where it let them down, what to fix first.</span>
+                            <span class="project-choice-description">Writes yes-or-no checks from your support bot’s own chats, like “Did it confirm the pincode before promising a date?”, and links every failure to the message behind it.</span>
                             <span class="project-choice-methods">Yes-or-no checks with proof for every finding</span>
                         </button>
                         <a href="#drizzle" data-open-story="drizzle" data-open-step="2" aria-label="Explore Drizzle interactive demo">Explore demo <span aria-hidden="true">→</span></a>
@@ -3461,7 +3466,7 @@
                             <h3 id="story-title">Busy is not<br>the same as helpful</h3>
                             <p id="story-description">A store adds an AI assistant. It answers hundreds of chats a week, but the founder can’t tell whether it helps customers or quietly makes things up. Tools built for AI engineers expect setup and vocabulary a founder doesn’t have.</p>
                             <div class="story-note"><span id="story-note-label">The opening</span>
-                                <p id="story-note">Answer one question in plain English: is it helping?</p>
+                                <p id="story-note">One question: is the bot actually helping?</p>
                             </div><button id="story-product-link" class="story-build-button" type="button">See the
                                 working version →</button>
                         </div>
@@ -4017,7 +4022,7 @@
                         const flag = args.find(a => a.startsWith('-'));
                         const tgt = args.find(a => !a.startsWith('-')) || '';
                         if (tgt === 'projects' || tgt === 'projects/') {
-                            raw('Drizzle/          plain-English report card for AI support assistants\nAuxiliaire/        the why behind every decision, with the meeting line\nDeliveryDelegate/  case study: who controls the handover\nLowCortisolUX/     makes government portals survivable');
+                            raw('Drizzle/          yes-or-no checks on your support bot, with proof\nAuxiliaire/        the why behind every decision, with the meeting line\nDeliveryDelegate/  case study: who controls the handover\nLowCortisolUX/     makes government portals survivable');
                         } else if (flag && (flag.includes('l') || flag.includes('a'))) {
                             raw('drwxr-xr-x  udbhav  about.md        (bio, vaguely accurate)\ndrwxr-xr-x  udbhav  experience.md   (where the money comes from)\ndrwxr-xr-x  udbhav  projects.md     (where the fun happens)\ndrwxr-xr-x  udbhav  vibes.md        (most important file)\ndrwxr-xr-x  udbhav  contact.md      (sensible pitches only)\n-rw-r--r--  udbhav  roles.json      (what i actually do)\n-rw-------  udbhav  jenkins.log     (do not open)');
                         } else {
@@ -4441,8 +4446,8 @@
         }, { rootMargin: '-35% 0px -55%', threshold: 0 });
         navTargets.forEach(target => navObserver.observe(target));
     </script>
-    <script src="portfolio.js?v=20261206"></script>
-    <script type="module" src="figures.js?v=20261206d"></script>
+    <script src="portfolio.js?v=20261206b"></script>
+    <script type="module" src="figures.js?v=20261206f"></script>
     <script src="motion.js?v=portfolio-20261101"></script>
 </body>
 
