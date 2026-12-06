@@ -28,3 +28,40 @@
   #hero.hero-calm .hero-portrait img { transition: transform 1.2s cubic-bezier(.16, 1, .3, 1); }
   #hero.hero-calm .hero-portrait:hover img { transform: scale(1.03); }
 }
+
+/* Results: let the numbers be the design. No tiles, no glass; a hairline over each column. */
+.impact-grid { gap: 0 32px; margin: 56px 0 64px; }
+.impact-grid details, .impact-grid details[open] { padding: 22px 0 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--green) 45%, var(--border)); border-radius: 0; background: none !important; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.impact-grid summary { gap: 14px; }
+.impact-grid summary > strong { font-size: clamp(52px, 6.6vw, 96px); font-weight: 600; line-height: .95; letter-spacing: -.04em !important; }
+.impact-grid summary > span { font-size: 15px; }
+.impact-grid summary small { font-size: 12px; }
+.impact-grid summary > b { top: 0; color: var(--green); }
+
+/* Experience: a timeline rather than a stack of glass cards. */
+#experience .exp-list { position: relative; gap: 0; margin-top: 24px; padding-left: 36px; }
+#experience .exp-list::before { content: ''; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 1px; background: var(--border); }
+#experience .exp-card, #experience .exp-card:hover, #experience #role-times { position: relative; padding: 0 0 48px; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none !important; }
+#experience .exp-card::after { content: ''; position: absolute; left: -36px; top: 8px; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--text-dim); background: var(--bg); }
+#experience #role-times::after { border-color: var(--green); background: var(--green); }
+#experience .exp-role { font-size: clamp(22px, 2.4vw, 28px) !important; }
+#experience .exp-date { color: var(--text-dim); }
+
+/* Contact: the address is the closing line. */
+.email-copy { border-top: 0; padding-top: 0; }
+.email-copy a { color: #25372b; font: 600 clamp(22px, 2.8vw, 34px)/1.2 var(--sans); letter-spacing: -.02em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+/* Small touches. */
+::selection { background: var(--green); color: #0b0f0a; }
+input, textarea { caret-color: var(--green); }
+
+@media (max-width: 900px) {
+  .impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+}
+@media (max-width: 700px) {
+  #experience .exp-list { padding-left: 28px; }
+  #experience .exp-card::after { left: -28px; }
+  .impact-grid summary > strong { font-size: clamp(44px, 13vw, 60px); }
+}
+#experience .exp-bullets li { border: 0 !important; }
+#experience .exp-list::before { background: color-mix(in srgb, var(--text-dim) 45%, transparent); }
