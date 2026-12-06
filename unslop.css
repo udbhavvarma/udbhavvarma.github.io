@@ -1,0 +1,21 @@
+/* Quiet pass: keep the dark lime look, the dock, the stories and the one italic moment in the hero.
+   Remove the generic tells: all-caps labels, very tight tracking, decorative washes. Loaded last. */
+
+/* Sentence case everywhere except the terminal and command palette, where caps are part of the joke. */
+body *:not(#command-palette *):not(.terminal *):not(.portfolio-terminal *) { text-transform: none !important; }
+
+/* Natural tracking on display type. */
+.portfolio-intro h1, #hero.hero-calm h1, .hero-headline .headline-line em { letter-spacing: -.03em !important; }
+.section-title, .workbench-heading h2, .contact-story h2, .closing-invitation a, .story-narrative h3 { letter-spacing: -.025em !important; }
+.outcome-ledger summary > strong { letter-spacing: -.03em !important; }
+.project-one-liner, .ai-capabilities h3, #experience .exp-role, .specimen-bottom strong, .hero-scope strong { letter-spacing: -.01em !important; }
+.section-label, .intro-kicker, .closing-invitation > span, .terminal-caption { letter-spacing: 0 !important; }
+
+/* Flat surfaces instead of decorative washes. The dock keeps its glass. */
+#experience, .open-questions, .principles-story { background: none !important; }
+.story-scene, .project-story .project-visual, #low-cortisol .project-visual, #delivery-delegate .project-visual { background-image: none !important; }
+.question-grid a, .principles-list details[open] { background: var(--surface) !important; }
+.hero-portrait::before { background: none !important; }
+
+/* Principles: the situation now opens the paragraph instead of sitting above the title. */
+.principle-when { color: var(--green); }
