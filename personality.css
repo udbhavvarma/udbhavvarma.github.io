@@ -7,16 +7,39 @@
 #hero.hero-calm .headline-line em { display: inline-block; margin-top: .06em; }
 #hero.hero-calm .intro-description { max-width: 540px; font-size: 18px; line-height: 1.7; }
 
-/* The hero figure: a Hairline line drawing on the page itself, lit in the accent. */
-#hero.hero-calm .hero-figure {
+/* The hero stage: one Hairline figure per verb in the headline. They take turns, and the
+   verb whose figure is showing gets a lime underline that draws in. */
+#hero.hero-calm .hero-stage {
   --hairline-plate: #0b0d0c;
   --hairline-hi: var(--green);
   --hairline-edge: color-mix(in srgb, var(--green) 72%, #0b0d0c);
   --hairline-mid: #4a5843;
   --hairline-lo: #1d241d;
   --hairline-stroke: 1;
-  width: 100%;
   align-self: center;
+  width: 100%;
+}
+#hero.hero-calm .hero-figures { display: grid; }
+#hero.hero-calm .hero-figure { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(10px) scale(.98); }
+#hero.hero-calm .hero-stage-caption { display: grid; margin: 8px 0 0; color: #a9b3a6; font: 400 15px/1.5 var(--sans); text-align: center; }
+#hero.hero-calm .hero-stage-caption > span { grid-area: 1 / 1; opacity: 0; visibility: hidden; }
+#hero[data-verb="shape"] .hero-stage [data-verb="shape"],
+#hero[data-verb="build"] .hero-stage [data-verb="build"],
+#hero[data-verb="scale"] .hero-stage [data-verb="scale"] { opacity: 1; visibility: visible; transform: none; }
+
+#hero.hero-calm .headline-line > .verb { display: inline; }
+#hero.hero-calm .verb { cursor: default; background: linear-gradient(var(--green), var(--green)) 0 100% / 0 .07em no-repeat; }
+#hero[data-verb="shape"] .verb[data-verb="shape"],
+#hero[data-verb="build"] .verb[data-verb="build"],
+#hero[data-verb="scale"] .verb[data-verb="scale"] { background-size: 100% .07em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #hero.hero-calm .hero-figure,
+  #hero.hero-calm .hero-stage-caption > span { transition: opacity .6s ease, transform .8s cubic-bezier(.16, 1, .3, 1), visibility 0s linear .6s; }
+  #hero[data-verb="shape"] .hero-stage [data-verb="shape"],
+  #hero[data-verb="build"] .hero-stage [data-verb="build"],
+  #hero[data-verb="scale"] .hero-stage [data-verb="scale"] { transition-delay: .15s, .15s, 0s; }
+  #hero.hero-calm .verb { transition: background-size .7s cubic-bezier(.16, 1, .3, 1); }
 }
 
 @media (max-width: 1000px) {
@@ -26,7 +49,7 @@
 @media (max-width: 700px) {
   #hero.hero-calm { min-height: 0; padding-block: 48px 64px; }
   #hero.hero-calm .hero-inner { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 32px; }
-  #hero.hero-calm .hero-figure { width: min(100%, 360px); align-self: center; }
+  #hero.hero-calm .hero-stage { width: min(100%, 380px); align-self: center; }
   #hero.hero-calm .identity-line { min-height: 0; padding-right: 0; justify-content: flex-start; }
   #hero.hero-calm h1 { font-size: clamp(38px, 10.5vw, 52px); }
   #hero.hero-calm .intro-description { font-size: 16px; }

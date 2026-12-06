@@ -3057,7 +3057,7 @@
     <link rel="stylesheet" href="portfolio.css?v=portfolio-20261101" />
     <link rel="stylesheet" href="hero.css?v=portfolio-20261101b" />
     <link rel="stylesheet" href="unslop.css?v=20261206" />
-    <link rel="stylesheet" href="personality.css?v=20261206i" />
+    <link rel="stylesheet" href="personality.css?v=20261206k" />
     <noscript>
         <style>
             .reveal,
@@ -3158,14 +3158,21 @@
                 <div class="portfolio-intro">
                     <p class="identity-line">Udbhav Varma <span>Associate Technical Product Manager</span></p>
                     <div class="hero-title-row">
-                        <h1 class="hero-headline"><span class="headline-line">I shape, build, and scale products</span>
+                        <h1 class="hero-headline"><span class="headline-line">I <span class="verb" data-verb="shape">shape</span>, <span class="verb" data-verb="build">build</span>, and <span class="verb" data-verb="scale">scale</span> products</span>
                             <span class="headline-line"><em>From idea to impact</em></span></h1>
                     </div>
                     <p class="intro-description">I lead AI-native consumer and enterprise products at Times Internet—from
                         the first version to the next stage of growth.</p>
                     <div class="intro-actions"><a class="intro-primary" href="#experience">Explore my work <span aria-hidden="true">↗</span></a></div>
                 </div>
-                <div class="hero-figure" data-figure="terrain" data-play data-label="A field of thin pillars that rise around the pointer"></div>
+                <div class="hero-stage" aria-hidden="true">
+                    <div class="hero-figures">
+                        <div class="hero-figure" data-verb="shape" data-figure="format"></div>
+                        <div class="hero-figure" data-verb="build" data-figure="exploded"></div>
+                        <div class="hero-figure" data-verb="scale" data-figure="relay"></div>
+                    </div>
+                    <p class="hero-stage-caption"><span data-verb="shape">Shape: a messy ask, squared into a clear spec</span><span data-verb="build">Build: the first version, layer by layer</span><span data-verb="scale">Scale: one path at a time, to a million users</span></p>
+                </div>
             </div>
         </section>
 
@@ -4435,7 +4442,7 @@
         navTargets.forEach(target => navObserver.observe(target));
     </script>
     <script src="portfolio.js?v=20261206"></script>
-    <script type="module" src="figures.js?v=20261206c"></script>
+    <script type="module" src="figures.js?v=20261206d"></script>
     <script src="motion.js?v=portfolio-20261101"></script>
 </body>
 
