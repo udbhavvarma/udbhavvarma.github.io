@@ -1,0 +1,30 @@
+/* Personality pass: one bold move. The stage photo becomes a lime duotone that anchors the hero,
+   and the headline gets room to be big. Everything else stays as it was. Loaded after unslop.css. */
+
+#hero.hero-calm { min-height: min(860px, 100svh); padding-block: 72px 96px; }
+#hero.hero-calm .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 64px; max-width: 1180px; align-items: end; }
+#hero.hero-calm h1 { font-size: clamp(46px, 6.4vw, 92px); line-height: 1.02; }
+#hero.hero-calm .headline-line em { display: inline-block; margin-top: .06em; }
+#hero.hero-calm .intro-description { max-width: 540px; font-size: 18px; line-height: 1.7; }
+
+/* The duotone: grey photo multiplied over the accent, so shadows stay ink and highlights turn lime. */
+#hero.hero-calm .hero-portrait { position: relative; width: 100%; aspect-ratio: 4 / 5; justify-self: stretch; background: var(--green); border-radius: 4px; overflow: hidden; isolation: isolate; }
+#hero.hero-calm .hero-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; border: 0; border-radius: 0; box-shadow: none; filter: grayscale(1) contrast(1.25) brightness(1.05); mix-blend-mode: multiply; }
+
+@media (max-width: 1000px) {
+  #hero.hero-calm .hero-inner { grid-template-columns: minmax(0, 1fr) 260px; gap: 40px; }
+  #hero.hero-calm h1 { font-size: clamp(40px, 6vw, 64px); }
+  #hero.hero-calm .hero-portrait { width: 100%; }
+}
+@media (max-width: 700px) {
+  #hero.hero-calm { min-height: 0; padding-block: 48px 64px; }
+  #hero.hero-calm .hero-inner { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 32px; }
+  #hero.hero-calm .hero-portrait { position: static; width: 100%; aspect-ratio: 5 / 4; }
+  #hero.hero-calm .identity-line { min-height: 0; padding-right: 0; justify-content: flex-start; }
+  #hero.hero-calm h1 { font-size: clamp(38px, 10.5vw, 52px); }
+  #hero.hero-calm .intro-description { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #hero.hero-calm .hero-portrait img { transition: transform 1.2s cubic-bezier(.16, 1, .3, 1); }
+  #hero.hero-calm .hero-portrait:hover img { transform: scale(1.03); }
+}
