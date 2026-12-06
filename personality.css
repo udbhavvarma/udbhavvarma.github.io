@@ -65,3 +65,27 @@ input, textarea { caret-color: var(--green); }
 }
 #experience .exp-bullets li { border: 0 !important; }
 #experience .exp-list::before { background: color-mix(in srgb, var(--text-dim) 45%, transparent); }
+
+/* Hairline line figures on the project cards */
+.project-figure {
+  --figure-ground: color-mix(in srgb, var(--choice-accent) 30%, #f4f2ea);
+  --hairline-plate: var(--figure-ground);
+  --hairline-hi: #1f2d24;
+  --hairline-edge: #4f6450;
+  --hairline-mid: color-mix(in srgb, #4f6450 55%, var(--figure-ground));
+  --hairline-lo: color-mix(in srgb, #4f6450 25%, var(--figure-ground));
+  --hairline-stroke: 1;
+  display: grid;
+  place-items: center;
+  height: 200px;
+  margin: 10px 10px 0;
+  border-radius: 12px;
+  background: var(--figure-ground);
+  overflow: hidden;
+  cursor: pointer;
+}
+.project-figure-mount { width: 280px; }
+@media (max-width: 760px) {
+  .project-figure { height: 160px; }
+  .project-figure-mount { width: 220px; }
+}
