@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Delivery Delegate — case study</title>
-    <meta name="description" content="How I looked at the delivery-OTP handover problem, what I built, why it couldn't work alone, and what I'd build instead.">
+    <meta name="description" content="I built a pickup app for my family. At the door, the courier still needed my sister’s delivery code.">
     <meta property="og:title" content="Delivery Delegate — case study" />
-    <meta property="og:description" content="How I looked at the delivery-OTP handover problem, what I built, why it couldn't work alone, and what I'd build instead." />
+    <meta property="og:description" content="I built a pickup app for my family. At the door, the courier still needed my sister’s delivery code." />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://udbhavvarma.github.io/delivery-delegate/" />
     <meta name="twitter:card" content="summary" />
@@ -26,44 +26,28 @@
 <main id="main">
     <article>
         <header class="intro">
-            <h1>Who's collecting the parcel?</h1>
-            <p class="lede">In a house where four people order online, the person at the door and the person with the delivery OTP are often not the same. This is how I looked at that problem, what I built, why it couldn't work as an app on its own, and what I'd build instead.</p>
+            <p class="eyebrow">Delivery Delegate · Product case study</p>
+            <h1>Can Mum collect Didi’s parcel?</h1>
+            <p class="lede">My sister can order a parcel for our house from another country. By the time it reaches our door, she’s often asleep. The delivery code lands on her phone.</p>
+            <a class="jump" href="#walkthrough">Compare the two pickups ↓</a>
         </header>
 
         <section aria-labelledby="s1">
-            <h2 id="s1">The moment</h2>
-            <p>Someone in my family orders something. The parcel arrives in the afternoon. Whoever is home goes to the door, and the rider asks for the OTP. The code went to the person who placed the order, who is in a meeting, away from their phone, or, in my sister's case, asleep in another country.</p>
-            <p>So the person at home starts calling. The rider has been told not to hand over without the code, so he waits, then has to move on to his next drop. Sometimes the parcel comes back the next day; sometimes it doesn't.</p>
-            <p>Nobody did anything wrong. The rider followed the rule, the person at home was ready, and the person who ordered was just busy. It's still an uncomfortable few minutes for all three.</p>
-        </section>
-
-        <section aria-labelledby="s2">
-            <h2 id="s2">Why it keeps happening</h2>
-            <p>The delivery OTP ties a parcel to the person who ordered it. That's a good fraud check. But households don't work that way: one person orders, someone else is home, and the code is on the wrong phone.</p>
-            <p>Three people pay for that mismatch:</p>
-            <ul>
-                <li><strong>The rider</strong> loses time at the door and sometimes a delivery attempt.</li>
-                <li><strong>The person at home</strong> is stuck chasing a code they don't have.</li>
-                <li><strong>The person who ordered</strong> gets interrupted, or gets their parcel a day late.</li>
-            </ul>
+            <h2 id="s1">The call from the doorstep</h2>
+            <p>Four of us order things online. Whoever’s home usually answers the door. When a rider asks for a one-time password (OTP), we start calling whoever placed the order.</p>
+            <p>If Didi sleeps through the calls, the rider has to move on. We already knew Mum would be home. I wanted to know if we could settle this the night before.</p>
         </section>
 
         <section aria-labelledby="s3">
-            <h2 id="s3">What I built first</h2>
-            <p>My first answer was an app: the person who ordered nominates a collector in advance, the collector accepts an invite, and the courier can look up whether a handover is approved.</p>
-            <p>I built a working prototype of that flow: separate roles for the recipient, the collector and the rider, invitations that expire, the option to revoke access, and a log of every change. It was careful work.</p>
-        </section>
-
-        <section aria-labelledby="s4">
-            <h2 id="s4">Where it hit the wall</h2>
-            <p>Then the obvious question: who decides whether the rider hands the parcel over? Not me, and not the household. The courier does, and the courier's rule is the OTP.</p>
-            <p>Without the delivery platform agreeing to accept a second check, an "approved collector" in my app still can't get the parcel. The rider has no reason to open my app, and the code is still on the wrong phone. At that point the app was a WhatsApp message with extra steps.</p>
-            <p class="lesson"><strong>The lesson:</strong> this product only works inside the platform that owns the handover, not beside it. I should have tested that before building roles and audit logs. A conversation with someone who runs last-mile operations would have told me in a day.</p>
+            <h2 id="s3">I built an invitation for one parcel</h2>
+            <p>In my prototype, Didi could invite Mum to collect a parcel. Mum could accept, Didi could cancel, and the invitation would expire. I built a separate view for the rider with a history of those changes.</p>
+            <p>The problem became obvious in the rider’s view. My screen said Mum was approved. The courier’s app would still ask for Didi’s OTP.</p>
+            <p class="lesson">I’d spent time making sure the rider could see who Mum was. I should have asked a courier first what would authorise the rider to hand her the parcel.</p>
         </section>
 
         <section aria-labelledby="s5">
-            <h2 id="s5">What I'd build instead</h2>
-            <p>If I were the PM on a delivery platform, this would be a small feature on the order-tracking page: <strong>"Someone else collecting?"</strong></p>
+            <h2 id="s5">A change to the tracking page</h2>
+            <p>I’d put <strong>“Someone else collecting?”</strong> on eligible orders. The courier would have to recognise the nomination and issue a separate code.</p>
             <ul>
                 <li>Before the parcel is out for delivery, the person who ordered adds a collector's name and phone number.</li>
                 <li>The collector gets their own one-time code for that parcel only, valid that day.</li>
@@ -77,10 +61,10 @@
                         <h3>Today</h3>
                         <ol data-col="today">
                             <li>Parcel out for delivery. OTP sent to the person who ordered.</li>
-                            <li>Rider arrives. Mum is home; the order is Didi's.</li>
+                            <li>Mum answers the door. The rider asks for Didi’s code.</li>
                             <li>Didi is asleep in another time zone. Calls go unanswered.</li>
                             <li>The rider can't hand over without the code. He waits, then leaves.</li>
-                            <li>Another attempt tomorrow. Everyone's day got worse.</li>
+                            <li>The courier schedules another attempt.</li>
                         </ol>
                     </div>
                     <div class="walk-col walk-col-new">
@@ -94,7 +78,7 @@
                         </ol>
                     </div>
                 </div>
-                <p class="walk-caption">Same security check. A different person allowed to pass it.</p>
+                <p class="walk-caption">In the proposed pickup, the courier issues and verifies Mum’s code for this parcel.</p>
                 <div class="walk-controls">
                     <button type="button" id="walk-next">Next step</button>
                     <button type="button" id="walk-reset">Start over</button>
@@ -103,7 +87,8 @@
                 <div class="sr-only" id="walk-live" aria-live="polite"></div>
             </div>
 
-            <p>And the guardrails, because the OTP exists for a reason:</p>
+            <p><a class="jump" href="https://delivery-delegate.vercel.app/#walkthrough">Try the pickup under two courier policies ↗</a></p>
+            <h3>Which parcels would qualify?</h3>
             <ul>
                 <li>Nominations close once the parcel is out for delivery.</li>
                 <li>High-value items, or ones flagged for fraud risk, still need the original code.</li>
@@ -112,29 +97,15 @@
         </section>
 
         <section aria-labelledby="s6">
-            <h2 id="s6">How I'd know it works</h2>
-            <p>I'd run it as an opt-in pilot in one city for four weeks, and watch:</p>
+            <h2 id="s6">Would it save a second trip?</h2>
+            <p>I’d propose a four-week opt-in pilot in one city with a courier partner. I’d track three outcomes.</p>
             <ul>
                 <li><strong>First-attempt delivery rate</strong> for parcels with a nominated collector, compared with similar parcels without one.</li>
                 <li><strong>Time the rider spends at the door.</strong></li>
                 <li><strong>Support contacts</strong> about not being able to share an OTP.</li>
-                <li><strong>The guardrail:</strong> wrong-person handovers and fraud claims must not go up. If they do, the feature stops, whatever the other numbers say.</li>
-            </ul>
-            <p>I don't have these numbers. That's the point of the pilot.</p>
-        </section>
 
-        <section aria-labelledby="s7">
-            <h2 id="s7">What a household can do today</h2>
-            <p>Until a platform builds this, the cheapest fix is to stop the code from getting stuck on one phone. An iPhone Shortcut (or an Android SMS-forwarding rule) can automatically forward any message containing "delivery" and "OTP" to the family group. It's not elegant, but it removes the phone call.</p>
-        </section>
-
-        <section aria-labelledby="s8">
-            <h2 id="s8">What I took from it</h2>
-            <ul>
-                <li><strong>Find who controls the decision before you build.</strong> The handover rule belonged to the courier. Everything I built sat downstream of a "yes" I didn't have.</li>
-                <li><strong>A precise problem is still worth writing down.</strong> The prototype didn't ship, but the problem statement, the guardrails and the pilot metrics are what I'd bring to a platform team.</li>
-                <li><strong>Honest beats impressive.</strong> A case study that says where it stopped is more useful than a landing page that implies it's live.</li>
             </ul>
+            <p>I’d stop the pilot if wrong-person deliveries or fraud claims rose. The prototype hasn’t been tested on live shipments. Before writing more code, I’d ask a courier to walk me through what a rider sees when the original recipient can’t answer.</p>
         </section>
 
         <section class="now" aria-labelledby="s9">
@@ -142,11 +113,11 @@
             <div class="cards">
                 <a class="card" href="https://drizzle-insights.vercel.app/">
                     <span class="card-name">Drizzle</span>
-                    <span class="card-line">Is your AI assistant actually helping your customers?</span>
+                    <span class="card-line">Review recurring mistakes in support chats.</span>
                 </a>
                 <a class="card" href="https://auxiliaire.vercel.app/">
                     <span class="card-name">Auxiliaire</span>
-                    <span class="card-line">Never lose the 'why' behind a decision.</span>
+                    <span class="card-line">Trace a decision back to the meeting.</span>
                 </a>
             </div>
         </section>

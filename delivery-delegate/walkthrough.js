@@ -8,7 +8,7 @@
     var live = document.getElementById('walk-live');
     var caption = root.querySelector('.walk-caption');
     var total = cols[0].children.length;
-    var step = 0;
+    var step = 1;
 
     function render(announce) {
         cols.forEach(function (ol) {
@@ -20,6 +20,8 @@
         caption.hidden = step < total;
         status.textContent = 'Step ' + step + ' of ' + total;
         next.disabled = step >= total;
+        reset.disabled = step === 1;
+        next.textContent = step === total ? 'Complete' : 'Next step';
         if (announce && step > 0) {
             var today = cols[0].children[step - 1].textContent;
             var fresh = cols[1].children[step - 1].textContent;
@@ -36,7 +38,7 @@
         if (step >= total) reset.focus();
     });
     reset.addEventListener('click', function () {
-        step = 0;
+        step = 1;
         render(false);
         next.focus();
     });

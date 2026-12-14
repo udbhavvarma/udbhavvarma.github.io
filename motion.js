@@ -33,7 +33,7 @@
     portrait.style.setProperty('--shine-y', `${50 + portraitPointer.y * 45}%`);
   }
   function schedule() {
-    if (!frame && !reduced.matches && !document.hidden) frame = requestAnimationFrame(render);
+    if (portrait && !frame && !reduced.matches && !document.hidden) frame = requestAnimationFrame(render);
   }
   function trackPointer(element, update) {
     element.addEventListener('pointermove', event => {
@@ -44,7 +44,7 @@
     }, {passive:true});
     element.addEventListener('pointerleave', () => { update({x:0, y:0}); schedule(); });
   }
-  trackPointer(portrait, value => {portraitPointer = value;});
+  if (portrait) trackPointer(portrait, value => {portraitPointer = value;});
 
   function configure() {
     observer?.disconnect();

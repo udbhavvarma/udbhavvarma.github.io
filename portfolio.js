@@ -15,8 +15,8 @@
   });
 
   const permissionStates = {
-    waiting: ['Rider waiting. Collector ready.', 'The OTP went to someone who cannot respond. The parcel cannot be handed over yet.'],
-    planned: ['Nominate a collector before dispatch.', 'Inside a delivery platform, the collector would get their own one-time code for this parcel. As a separate app it can’t work: the courier’s rule is the OTP.'],
+    waiting: ['Mum answers the door.', 'Didi is asleep. The rider needs the code on her phone to release the parcel.'],
+    planned: ['Mum has her own code.', 'In the proposed flow, Didi nominated Mum before dispatch. The courier can verify Mum for this parcel.'],
   };
   const permissionButtons = [...document.querySelectorAll('[data-permission]')];
   permissionButtons.forEach(button => button.addEventListener('click', () => {
@@ -35,38 +35,38 @@
   const stories = {
     'drizzle': {
       name: 'Drizzle', chapters: [
-        ['Busy is not the same as helpful.', 'A store adds an AI assistant. It answers hundreds of chats a week, but the founder can’t tell whether it helps customers or quietly makes things up. Tools built for AI engineers expect setup and vocabulary a founder doesn’t have.', 'The opening', 'One question: is the bot actually helping?', 'A founder’s question', '“Is the bot worth keeping?”', [['What they have', 'Chat logs in a CSV export']]],
-        ['Yes-or-no checks, with proof', 'Instead of a score, Drizzle writes yes-or-no checks from the store’s own chats, like “Did it confirm the pincode before promising a date?”. Every failure points to the message behind it, and the owner can spot-check the AI’s calls.', 'The tradeoff', 'A random 50 conversations, not all of them: enough to find patterns, cheap enough to run for free.', 'A product decision', 'No finding without the message behind it.', [['Written by AI', 'Checks from your own chats'], ['Confirmed by you', 'Edit the checks, spot-check the calls']]],
-        ['From chat export to report card.', 'Drop in a CSV, JSON, a Langfuse export or pasted text. Drizzle works out the layout, removes emails and phone numbers in the browser, checks the conversations and ranks what to fix first. Sample stores show a full report without uploading anything.', 'Built', 'Runs on a free AI allowance, with backup models when one runs out.', 'A report card', 'Top fix: stop promising delivery dates.', [['Headline', 'How many customers it fully helped'], ['Each fix', 'The pattern, real examples, what to change']]],
-        ['Does a report change what an owner does?', 'The next test is with real store owners: can they read a report in five minutes, agree with its calls, and change one thing about their assistant? Spot-check agreement shows how far to trust the numbers.', 'Next test · not a reported result', 'Measure spot-check agreement and whether owners act on the top fix.', 'A validation plan', 'Useful means someone changed the bot.', [['Watch', 'Spot-check agreement'], ['Measure next', 'Fixes shipped after a report']]],
+        ['Why should a store owner have to learn Langfuse?', 'I use Langfuse to evaluate a conversational AI product. Even with access to the traces, I still have to write judge prompts, define what counts as a failure and check the verdicts. A Shopify founder deciding whether to keep a support bot has a store to run.', 'The design question', 'Could a founder upload a chat export and see how often the bot promised a delivery date it couldn’t verify?', 'Saanjh · Sample chat', '“When will my new purchase arrive?”', [['Assistant', 'Your new purchase will arrive on 20th December 2026.'], ['Customer', 'I live in 782001, courier says 28th Dec.']]],
+        ['Start with the file the founder already has', 'I chose a chat export as the starting point. Drizzle infers the conversation structure, redacts emails and phone numbers in the browser and suggests checks the founder can edit. Each model verdict cites the message that triggered it.', 'Cost and coverage', 'I limit each report to five checks and a random sample of up to 50 chats. That keeps inference costs predictable, but a sample can miss rare failures.', 'Sample review', 'Did the bot ask for a pincode before giving a date?', [['Pass', 'It checked the location first.'], ['Skip', 'Nobody discussed a delivery date.']]],
+        ['Read the reply that failed the check', 'Of the 50 sample chats, 13 involved a delivery promise. In all 13, the bot gave a date before asking for a pincode. Open the chat to see how a customer ended up correcting it.', 'A change to try', 'Ask for the pincode, then look up the estimate. If the bot can’t verify a date, send the tracking link.', '', '', []],
+        ['Would a store owner change the bot?', 'I’d give owners five minutes with their own report and ask which reply they would change. Then I’d compare a fresh sample after the edit, using the same check.', 'What I’d measure', 'How often owners agree with the flagged examples, and how often the same mistake recurs.', 'Proposed test', 'Did the next customer get a reliable date?', [['Compare', 'Similar delivery questions before and after the edit'], ['Also check', 'Did the assistant start dodging useful questions?']]],
       ],
     },
     'auxiliaire': {
       name: 'Auxiliaire', chapters: [
-        ['Decided in a meeting, forgotten by Friday', 'In a fast-moving team, decisions get made and quietly remade in meetings. Weeks later nobody remembers why something was built that way, what was rejected, or what it assumed.', 'The opening', 'Make “why did we decide this?” answerable.', 'Three weeks later', '“Why did we drop the free trial?”', [['Where the answer is', 'Somewhere in six meeting transcripts']]],
-        ['Decisions, not summaries.', 'A summary flattens a meeting. Auxiliaire pulls out each decision with its reason, what was rejected and the exact line it came from, and a person confirms it before it is saved.', 'The tradeoff', 'One review step, so the log never holds something nobody agreed to.', 'A product decision', 'Every answer cites the meeting line.', [['Extracted', 'Decision · why · rejected · owner'], ['Confirmed', 'Nothing saved without a yes']]],
-        ['Ask why, get the line.', 'Paste or upload a transcript. Auxiliaire extracts the decisions, flags when a new meeting changes or reverses an old one, and answers “why did we…?” with citations. If it can’t find a source, it says so.', 'Building now', 'A live demo on a sample team, with one planted reversal.', 'A cited answer', 'Later changed in week 4.', [['Answer', 'Plain English, with sources'], ['Proof', 'The decision and the meeting line']]],
-        ['Do teams trust the answer?', 'The test is whether a team asks it real questions and finds the cited lines convincing, and whether reversal flags catch changes people missed.', 'Next test · not a reported result', 'Measure answers with a valid source and reversal flags people confirm.', 'A validation plan', 'An answer without a source is a guess.', [['Check', 'Citations that hold up'], ['Watch', 'Reversals people confirm']]],
-      ],
-    },
-    'low-cortisol': {
-      name: 'Low Cortisol UX', chapters: [
-        ['The form disappears, the work was real', 'A portal times out halfway through a form. The person returns to an empty screen and has to repeat the same work.', 'The opening', 'A session ending should not mean effort disappearing.', 'An interrupted form', 'Session expired.', [['Already done', 'Details entered. Documents prepared.'], ['What remains', 'Start again.']]],
-        ['Improve the layer people already use.', 'I cannot redesign every portal. I can build a browser companion that preserves progress and helps people prepare what the portal needs.', 'The tradeoff', 'Portal-specific adapters need care as the underlying pages change.', 'A product decision', 'Work around the friction.', [['Keep', 'The existing portal'], ['Add', 'Local recovery + autofill + document tools']]],
-        ['Leave a way back in.', 'The extension combines a local vault, portal adapters, and form assistance. Separate document tools help prepare uploads before submission.', 'Built today', 'Data stays in the browser. Passwords are excluded from saved drafts.', 'A recovery path', 'Resume the form.', [['Restore', 'Previously saved fields'], ['Prepare', 'Resize a document for upload']]],
-        ['Recovery has to survive reality.', 'I’d test timeouts, changed fields, and interrupted saves across supported portals. A reassuring message is only useful if the right data comes back.', 'Next test · not a reported result', 'Can people resume accurately after an interruption?', 'A reliability checklist', 'What came back?', [['Check', 'Correct values · correct fields'], ['Watch', 'Portal changes · save failures']]],
+        ['A new PM inherits two conflicting decisions', 'Imagine joining Tiffinly, a fictional lunch service, just before launch. The pricing kickoff says a free trial is too expensive. The growth review says to ship one. You need to explain the reversal to finance, and the PM who made the call is away.', 'The missing context', 'Which assumption changed, and where did the team discuss the evidence?', 'Tiffinly · Sample meetings', '“We’re not doing a free trial.”', [['3 Nov · Pricing kickoff', 'Offer 30% off the first month.'], ['24 Nov · Growth review', 'Switch to a seven-day trial.']]],
+        ['A decision needs a history', 'In V1, I linked decisions to source material, follow-up actions and later reviews. For V2, I built a transcript extraction pipeline that flags a possible reversal and preserves both versions.', 'Human review', 'The model proposes the link. A person confirms what the team actually decided before it enters the log.', 'Decision log', 'What did we rule out, and why?', [['First concern', 'People claimed free lunches more than once.'], ['New evidence', 'Phone and address checks caught repeat attempts.']]],
+        ['71 of 118 trial users subscribed', 'The trial cost less per paying customer than the discount. Together with the new checks on repeat sign-ups, that changed the team’s view. Follow the two meetings to see where each reason came from.', 'Still unknown', 'The trial group had yet to reach its first renewal. The team couldn’t tell whether those customers would stay.', '', '', []],
+        ['Can a teammate reconstruct the decision?', 'I’d ask someone who missed both meetings to explain the change using Auxiliaire. Then I’d compare their account with the original conversation.', 'What I’d check', 'Can they tell what changed, what evidence mattered and what the team still didn’t know?', 'Proposed test', 'Why did the team accept the risk this time?', [['Look for', 'Lower cost per paying customer and fewer repeat trials'], ['Watch for', 'An unsupported claim about renewal rates']]],
       ],
     },
     'delivery-delegate': {
       name: 'Delivery Delegate', chapters: [
-        ['Everyone is ready except the OTP', 'The rider is at the door and someone is home to collect. But the OTP went to the person who ordered, who is in a meeting or asleep in another time zone, so the handoff stalls.', 'The opening', 'The code is on the wrong phone.', 'At the doorstep', 'The parcel has to wait.', [['Rider', 'At the door'], ['Collector', 'Ready'], ['OTP recipient', 'Unavailable']]],
-        ['Then I asked who decides.', 'I built an app for nominating a collector in advance: roles, invites, revocation, an audit log. Then the obvious question: who decides whether the rider hands it over? The courier does, and the courier’s rule is the OTP.', 'Where it stopped', 'Without the platform accepting a second check, an approved collector still can’t get the parcel.', 'The lesson', 'Find who controls the decision before you build.', [['Built', 'Roles, invites, revocation, audit log'], ['Missing', 'A yes from the courier']]],
-        ['What I’d build inside a platform.', 'A small feature on the order-tracking page: “Someone else collecting?” The collector gets their own one-time code for that parcel, the rider sees who approved them, and nominations close once the parcel is out for delivery.', 'The proposal', 'Same security check. A different person allowed to pass it.', 'A feature spec', 'Someone else collecting?', [['Collector', 'Own one-time code, that day only'], ['Guardrail', 'High-value items still need the original code']]],
-        ['How I’d know it works.', 'An opt-in pilot in one city for four weeks: first-attempt delivery rate, time at the door and support contacts, with wrong-person handovers as the guardrail that stops the feature if they rise.', 'Pilot plan · no measured result', 'I don’t have these numbers. That’s the point of the pilot.', 'A pilot plan', 'Faster handovers, no extra fraud.', [['Measure', 'First-attempt delivery · time at door'], ['Guardrail', 'Wrong-person handovers must not rise']]],
+        ['My sister’s parcel arrives while she’s asleep', 'Four of us order things online. Mum can be standing at the door with the rider while Didi, who placed the order, is asleep in another time zone. Her phone has the one-time password the rider needs.', 'The question', 'We knew the night before that Mum would be home. Could Didi arrange the pickup then?', 'A family delivery', 'Can Mum collect Didi’s parcel?', [['At the door', 'The rider and Mum'], ['On Didi’s phone', 'The delivery code']]],
+        ['Where authorization breaks down', 'I modeled the recipient, collector and rider as separate roles. Each invitation had an expiry, a revocation path and an audit trail. Even with Mum’s acceptance on record, the rider still needed Didi’s OTP.', 'Integration constraint', 'Only the courier could issue a credential its rider would accept. That changed the design from a standalone app to a feature in order tracking.', 'Prototype', 'What would the rider see?', [['My app', 'Mum accepted the invitation.'], ['Courier’s app', 'Enter the original delivery code.']]],
+        ['The change belongs in order tracking', 'On eligible shipments, the courier could let Didi nominate Mum before dispatch. Mum would get her own code for that parcel, and the rider’s app would recognise it. Try both scenarios.', 'Scope', 'The demo simulates a courier policy change. It can’t authorise a real delivery.', '', '', []],
+        ['Would it save a second trip?', 'I’d propose a four-week pilot in one city. I’d compare similar eligible deliveries with and without a nominated collector, recording first attempts, doorstep time and support calls.', 'When I’d stop', 'Any rise in wrong-person deliveries or fraud claims would pause the pilot.', 'Proposed pilot', 'Could more parcels arrive on the first attempt?', [['Exclude', 'High-value and flagged shipments'], ['Allow', 'One collector per parcel, revocable until handover']]],
+      ],
+    },
+    'low-cortisol': {
+      name: 'Low Cortisol UX', chapters: [
+        ['Why does a photo upload mean typing my address twice?', 'A passport applicant leaves the form to compress a scan. The session expires. Signing in again takes a minute, but recreating every field across several pages takes much longer.', 'The constraint', 'I can’t control when a government portal signs someone out. What can a browser safely recover once they return?', 'Passport Seva · Example', 'Your session has expired.', [['On your computer', 'The resized photo'], ['Back on the form', 'Blank name, date of birth and address']]],
+        ['Two kinds of data, two storage rules', 'I used the Web Crypto API to derive a key from a passphrase with PBKDF2 and encrypt reusable identity fields with AES-256-GCM. Draft recovery works separately, scoped to the portal and page.', 'Privacy tradeoff', 'Drafts are stored locally without encryption. The extension excludes passwords and verification codes and offers recovery for drafts under 24 hours old.', 'Chrome extension', 'What should come back?', [['Vault', 'Selected details you can reuse'], ['Draft', 'Supported fields from this page, restorable for 24 hours']]],
+        ['Try returning to the form', 'Choose a portal to see which fields the extension recognises. On the project page you can restore a sample draft and resize a photo without installing anything.', 'A boundary', 'The portal controls sign-in and session expiry. You still enter passwords and verification codes yourself.', '', '', []],
+        ['What if the portal changes the form?', 'Restoring a parent’s name into the applicant field could be harder to spot than an empty box. I’d test reordered fields, renamed labels and a page that changes after a draft is saved.', 'What I’d count', 'Track incorrect entries separately from missing ones. A high recovery rate could hide a costly mismatch.', 'Proposed test', 'Can you trust each restored field?', [['Change', 'Move the parent’s name above the applicant’s.'], ['Expected', 'Restore only a confident match. Leave uncertain fields empty.']]],
       ],
     },
   };
-  const labels = ['The loose end', 'The decision', 'The build', 'The next question'];
+  const labels = ['The problem', 'My decision', 'Demo', 'What I’d test'];
   const root = document.querySelector('.story-workbench');
   if (!root) return;
   const scene = root.querySelector('.story-scene');
@@ -76,12 +76,18 @@
   const next = document.getElementById('story-next');
   let product = 'drizzle';
   let chapter = 0;
+  const board = document.getElementById('decision-board');
+  const chapterHash = () => '#' + product + (chapter === 2 ? '' : '-step-' + (chapter + 1));
+  function showBoard() {
+    steps[chapter].focus({preventScroll: true});
+    board.scrollIntoView({block:'start', behavior:'instant'});
+  }
   function render(syncLocation = false) {
     const story = stories[product];
-    if (syncLocation) history.replaceState(null, '', chapter === 2 ? `#${product}` : '#about');
+    if (syncLocation) history.replaceState(null, '', chapterHash());
     const [title, description, noteLabel, note, artifactLabel, quote, rows] = story.chapters[chapter];
     for (const [id, value] of Object.entries({ 'story-title': title.replace(/\.$/, ''), 'story-description': description, 'story-note-label': noteLabel, 'story-note': note, 'artifact-label': artifactLabel })) document.getElementById(id).textContent = value;
-    document.getElementById('story-note-label').hidden = chapter !== 3;
+    document.getElementById('story-product-link').textContent = product === 'delivery-delegate' ? 'Compare pickups →' : 'Try the demo →';
     const artifact = document.getElementById('artifact-body');
     artifact.replaceChildren();
     const quoteEl = document.createElement('p');
@@ -97,7 +103,7 @@
     scene.querySelector('.story-demo').hidden = chapter !== 2;
     scene.querySelectorAll('.workbench-product').forEach(panel => { panel.hidden = panel.id !== product; });
     scene.dataset.phase = chapter; scene.dataset.product = product;
-    document.getElementById('active-project-name').textContent = story.name;
+    document.getElementById('active-project-name').textContent = story.name + ' · ' + (chapter + 1) + ' of 4';
     root.querySelectorAll('[data-project-card]').forEach(card => card.classList.toggle('is-selected', card.dataset.projectCard === product));
     root.style.setProperty('--story-stage', chapter);
     root.style.setProperty('--story-column', chapter % 2);
@@ -105,27 +111,35 @@
     root.dispatchEvent(new CustomEvent('portfolio:story-change', { detail: { product, chapter } }));
     choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.story === product)));
     steps.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.storyStep) === chapter)));
-    prev.disabled = chapter === 0; next.disabled = chapter === 3;
-    next.textContent = chapter === 3 ? 'End of story ✓' : `${labels[chapter + 1]} →`;
+    prev.disabled = chapter === 0;
+    const order = choices.map(button => button.dataset.story);
+    const following = order[(order.indexOf(product) + 1) % order.length];
+    next.textContent = chapter === 3 ? stories[following].name + ' →' : labels[chapter + 1] + ' →';
+    next.onclick = () => navigate(chapter === 3 ? following : product, (chapter + 1) % 4);
   }
-  document.getElementById('story-product-link').addEventListener('click', () => { chapter = 2; render(true); steps[2].focus({preventScroll:true}); });
-  choices.forEach(button => button.addEventListener('click', () => { product = button.dataset.story; chapter = 0; render(true); steps[0].focus({preventScroll:true}); document.getElementById('decision-board').scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}); }));
-  steps.forEach(button => button.addEventListener('click', () => { chapter = Number(button.dataset.storyStep); render(true); }));
-  prev.addEventListener('click', () => { if (chapter > 0) { chapter--; render(true); } });
-  next.addEventListener('click', () => { if (chapter < 3) { chapter++; render(true); } });
+  function navigate(key, index) {
+    product = key;
+    chapter = index;
+    render(true);
+    showBoard();
+  }
+  document.getElementById('story-product-link').addEventListener('click', () => navigate(product, 2));
+  choices.forEach(button => button.addEventListener('click', () => navigate(button.dataset.story, 0)));
+  steps.forEach(button => button.addEventListener('click', () => navigate(product, Number(button.dataset.storyStep))));
+  prev.addEventListener('click', () => { if (chapter > 0) navigate(product, chapter - 1); });
   document.querySelectorAll('[data-open-story]').forEach(link => link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    product = link.dataset.openStory; chapter = Number(link.dataset.openStep || 1); render();
-    const hash = chapter === 2 ? `#${product}` : '#about';
-    if (location.hash !== hash) history.pushState(null, '', hash);
-    document.getElementById('decision-board').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-    steps[chapter].focus({ preventScroll: true });
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    navigate(link.dataset.openStory, Number(link.dataset.openStep));
   }));
   function openProductHash() {
-    const key = location.hash.slice(1);
-    if (!stories[key]) return;
-    product = key; chapter = 2; render();
-    requestAnimationFrame(() => document.getElementById('decision-board').scrollIntoView({block:'start',behavior:'instant'}));
+    const match = location.hash.slice(1).match(/^([a-z-]+?)(?:-step-([1-4]))?$/);
+    if (!match || !Object.hasOwn(stories, match[1])) return;
+    product = match[1];
+    chapter = match[2] ? Number(match[2]) - 1 : 2;
+    render();
+    requestAnimationFrame(showBoard);
   }
   addEventListener('hashchange', openProductHash);
   render();

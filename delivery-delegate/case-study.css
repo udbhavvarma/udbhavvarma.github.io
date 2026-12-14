@@ -82,3 +82,11 @@ html:not(.js) .walk-controls { display: none; }
     .walk li.is-new { animation: none; }
     html { scroll-behavior: auto; }
 }
+
+.jump { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; }
+.walk { scroll-margin-top: 1.5rem; }
+.walk-col h3 { text-wrap: balance; }
+@media(max-width:640px) {
+  .walk-controls button { flex: 1; padding-inline: 8px; }
+  .walk-col li { font-size: 1rem; }
+}
