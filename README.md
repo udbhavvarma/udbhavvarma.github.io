@@ -18,6 +18,7 @@ Open `http://127.0.0.1:3105/`. No dependency installation or build step is requi
 - `portfolio.css`: responsive presentation, mobile navigation, and product refinements and typography. Monospace is reserved for the terminal and command palette.
 - `portfolio.js`: story copy for the four workbench products, 16 chapters, direct demo links, chapter navigation, email copy and mobile menu.
 - `demos/`: the four workbench demos (`demos.js`, `demos.css`), their data, and `lab.css`, shared by the two pages below.
+- `insure-ai/`: an insurance pool for AI agents, and how much testing an agent needs before it acts alone.
 - `language-tax/`: a world map of what the same text costs in each language, per tokenizer.
 - `nano-llm/`: a transformer that runs in the browser, with every letter editable.
 - `judge/`: grade eight support chats, then compare with the AI judge.
@@ -72,6 +73,6 @@ Validation covered project order, internal anchors, JavaScript syntax, the embed
 
 ## Working demos and two new projects — 24 December 2026
 
-The catalogue has seven cards: The language tax, Drizzle, Auxiliaire, Nano LLM, Judge the Judge, Delivery Delegate and Low Cortisol UX. Four open in the workbench. The language tax, Nano LLM and Judge the Judge have their own pages. Card images are screenshots of the products.
+The catalogue has eight cards: The language tax, Can you insure an AI?, Drizzle, Auxiliaire, Nano LLM, Judge the Judge, Delivery Delegate and Low Cortisol UX. Four open in the workbench. The language tax, Can you insure an AI?, Nano LLM and Judge the Judge have their own pages. Card images are screenshots of the products.
 
 The workbench demos replaced fixed two- or three-state previews. Drizzle browses 150 graded sample chats, Auxiliaire searches 42 decisions and shows their transcript lines, Low Cortisol UX loses and restores a form and fits a photo to an upload limit, and Delivery Delegate applies the prototype's pickup rules. Everything runs in the visitor's browser. A visitor's photo, prompt and grades never leave it.

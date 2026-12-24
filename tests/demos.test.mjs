@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rankDecisions, collectDraft, fitJpeg, pickupReadiness } from '../demos/demos.js';
 import { incomeBite, margin, MODELS } from '../language-tax/language-tax.js';
+import { allowedHarm, claims, price, quantile, testsNeeded, world, worstRate } from '../insure-ai/risk.js';
 import { kappa, pickRound } from '../judge/judge.js';
 
 const json = name => JSON.parse(readFileSync(new URL(`../demos/data/${name}.json`, import.meta.url)));
@@ -82,4 +83,29 @@ test('language tax: margin and income', () => {
   assert.equal(margin({ ...base, tax: 5 }), -1);
   assert.equal(margin({ ...base, local: true }), .2);
   assert.equal(incomeBite(2, 50, 100), 4);
+});
+
+test('insure an AI: evidence bounds match the exact binomial values', () => {
+  assert.ok(Math.abs(quantile(.975) - 1.959964) < 1e-5);
+  assert.ok(Math.abs(worstRate(100, 0) - (1 - .05 ** (1 / 100))) < 1e-9);
+  assert.ok(Math.abs(worstRate(100, 2) - .061619) < 1e-5);
+  assert.equal(worstRate(10, 10), 1);
+  for (const [harm, check] of [[1000, 3], [10000, 3], [2500, 20]]) {
+    const n = testsNeeded(harm, check);
+    assert.ok(allowedHarm(n, 0, check) >= harm && allowedHarm(n - 1, 0, check) < harm);
+  }
+});
+
+test('insure an AI: sharing luck keeps the average and fattens the tail as the formula says', () => {
+  const w = world(), cdf = x => { let s = x, t = x; for (let i = 1; i < 60; i++) s += t *= x * x / (2 * i + 1); return .5 + s * Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); };
+  let last = 0;
+  for (const share of [0, .15, .3, .45, .6]) {
+    const p = price(claims(w, share));
+    assert.ok(Math.abs(p.mean - 30) < 1, `mean ${p.mean}`);
+    assert.ok(p.worst > last && p.premium > 30000); last = p.worst;
+    if (share) {
+      const expected = 1000 * cdf((quantile(.03) + Math.sqrt(share) * quantile(.9975)) / Math.sqrt(1 - share));
+      assert.ok(Math.abs(p.worst - expected) < 50, `${share}: ${p.worst} against ${expected}`);
+    }
+  }
 });
