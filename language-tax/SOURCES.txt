@@ -1,0 +1,15 @@
+Data behind /language-tax/
+
+Universal Declaration of Human Rights translations
+  Office of the UN High Commissioner for Human Rights and the UDHR in Unicode project,
+  via the npm package "udhr", MIT License, Copyright (c) Titus Wormer.
+
+Languages, population and GDP by country
+  Unicode CLDR, Unicode License v3, Copyright (c) Unicode, Inc.
+
+Map shapes
+  Natural Earth (public domain), via "world-atlas". Country codes from "world-countries" (ODbL).
+
+Tokenizers
+  GPT-2 (r50k_base), GPT-4 (cl100k_base) and GPT-4o (o200k_base) from OpenAI's tiktoken.
+  Llama 3, DeepSeek V3, Gemma 3 and Qwen 3 from the tokenizer files published with each model.

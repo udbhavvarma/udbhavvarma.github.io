@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rankDecisions, collectDraft, fitJpeg, pickupReadiness } from '../demos/demos.js';
+import { incomeBite, margin, MODELS } from '../language-tax/language-tax.js';
 import { kappa, pickRound } from '../judge/judge.js';
 
 const json = name => JSON.parse(readFileSync(new URL(`../demos/data/${name}.json`, import.meta.url)));
@@ -60,4 +61,25 @@ test('kappa', () => {
   assert.equal(kappa(pairs(['pass', 'pass'], ['fail', 'fail'])), 1);
   assert.equal(kappa(pairs(['pass', 'pass'], ['pass', 'fail'], ['fail', 'pass'], ['fail', 'fail'])), 0);
   assert.equal(kappa(pairs(['pass', 'pass'])), null);
+});
+
+test('language tax: figures quoted on the site match the data', () => {
+  const data = JSON.parse(readFileSync(new URL('../language-tax/data.json', import.meta.url)));
+  const at = key => data.tokenizers.indexOf(key);
+  const people = key => data.countries.filter(c => c.tax[at(key)] >= 2).reduce((s, c) => s + c.pop, 0);
+  assert.equal(MODELS.length, 7);
+  assert.ok(Object.keys(data.languages).length > 470);
+  assert.equal((people('gpt4') / 1000).toFixed(1), '4.2');
+  assert.ok(data.languages.eng.tax.every(t => t === 1));
+  assert.ok(data.languages.mya.tax[at('gpt4o')] >= 4);
+  for (const key of ['deepseek', 'qwen3']) assert.ok(data.languages.cmn_hans.tax[at(key)] < 1);
+  for (const c of data.countries) for (const [code] of c.langs) assert.ok(data.languages[code], `${c.id} ${code}`);
+});
+
+test('language tax: margin and income', () => {
+  const base = { tax: 1, gdp: 50, usGdp: 100, price: 10, usage: 2, rate: 2, local: false };
+  assert.equal(margin(base), .6);
+  assert.equal(margin({ ...base, tax: 5 }), -1);
+  assert.equal(margin({ ...base, local: true }), .2);
+  assert.equal(incomeBite(2, 50, 100), 4);
 });

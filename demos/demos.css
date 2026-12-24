@@ -10,8 +10,22 @@
 .project-choice-body > .project-choice-promise { margin: 10px 0 12px; color: #24352a; font: 400 clamp(20px, 1.7vw, 24px)/1.25 Georgia, serif; text-wrap: pretty; }
 .project-choice-body > :is(.project-choice-description, .project-choice-methods) { display: block !important; max-width: 48ch; color: #435348; font: 400 15px/1.55 var(--sans); text-wrap: pretty; }
 .project-choice-body > .project-choice-methods { margin-top: .65rem; color: #24352a; }
+/* The lead project spans the grid, with its map across the top. */
+.project-feature { grid-column: 1 / -1; }
+.project-choice-caption { max-width: 40ch; margin-top: 10px; font-size: 15px; line-height: 1.5; opacity: .78; }
+.project-figure:not([data-figure]) { display: block; height: auto; background: #0b0d0c; }
+.project-figure:not([data-figure]) img { width: 100%; margin: 0; border-radius: 0; box-shadow: none; background: none; }
+@media (hover: hover) { .project-choice.project-feature:hover .project-figure img { transform: none; } }
+@media (min-width: 761px) {
+  .project-feature .project-choice-body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+  .project-feature .project-choice-body > strong { font-size: 36px; }
+  .project-feature .project-choice-body > :is(strong, .project-choice-promise) { grid-column: 1; }
+  .project-feature .project-choice-body > .project-choice-description { grid-column: 2; grid-row: 1 / span 2; }
+  .project-feature .project-choice-body > .project-choice-methods { grid-column: 2; }
+  .project-feature .project-choice-body > .project-choice-caption { grid-column: 1; grid-row: 3; }
+}
 @media (max-width: 760px) {
-  .project-figure { height: 210px; grid-template-columns: 34% 1fr; }
+  .project-figure[data-figure] { height: 210px; grid-template-columns: 34% 1fr; }
   .project-figure-mount { width: 125%; }
   .project-choice-body { padding: 21px 22px 17px; }
 }
