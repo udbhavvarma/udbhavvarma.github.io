@@ -16,7 +16,11 @@ Open `http://127.0.0.1:3105/`. No dependency installation or build step is requi
 
 - `index.html`: content, existing visual system, terminal, and original product interactions.
 - `portfolio.css`: responsive presentation, mobile navigation, and product refinements and typography. Monospace is reserved for the terminal and command palette.
-- `portfolio.js`: the four-product catalogue, 16 workbench chapters, direct demo links, chapter navigation, email copy, mobile menu, and OTP-availability preview.
+- `portfolio.js`: story copy for the four workbench products, 16 chapters, direct demo links, chapter navigation, email copy and mobile menu.
+- `demos/`: the four workbench demos (`demos.js`, `demos.css`), their data, and `lab.css`, shared by the two pages below.
+- `nano-llm/`: a transformer that runs in the browser, with every letter editable.
+- `judge/`: grade eight support chats, then compare with the AI judge.
+- `tools/`, `tests/`: scripts that build the demo data and model weights, and the checks for them. See `tools/README.md`.
 - `motion.js`: the shared event-driven reveal, tilt, and transition system. Respects reduced motion and cancels transient effects when the tab is hidden.
 - `icon.svg`: vector browser icon.
 
@@ -24,7 +28,7 @@ Keep product links and professional claims aligned with the underlying projects.
 
 ## Verification
 
-Check the desktop and phone layouts, mobile menu, direct product anchors, command palette focus/closing, and the OTP-unavailable and advance-planning scenarios. Parse `portfolio.js` with `node --check portfolio.js`; the inline script in `index.html` should also pass Node's syntax check when extracted.
+Check the desktop and phone layouts, mobile menu, direct product anchors, command palette focus/closing, all four demos, and both project pages. Run `node --test tests/*.test.mjs`. Parse `portfolio.js` with `node --check portfolio.js`; the inline script in `index.html` should also pass Node's syntax check when extracted.
 
 Source changes remain local until committed and published through the repository's existing GitHub Pages setup.
 
@@ -64,3 +68,9 @@ Selected projects now opens with Drizzle, followed by Auxiliaire, Low Cortisol U
 `drizzle/index.html` is a self-contained export of Drizzle's sample workspace, with fictional conversations and adjustable scenario assumptions. It runs locally in the visitor's browser without account access, Firebase or Groq calls. The connected MVP is a separate app; this static export does not offer live account creation or ingestion. Regenerate it from `../moonshots-journey-lab` with `node scripts/export-portfolio.mjs ../udbhavvarma.github.io/drizzle`.
 
 Validation covered project order, internal anchors, JavaScript syntax, the embedded evidence tabs and the round trip from portfolio to sample workspace and back.
+
+## Working demos and two new projects — 24 December 2026
+
+The catalogue has six cards: Drizzle, Auxiliaire, Nano LLM, Judge the Judge, Delivery Delegate and Low Cortisol UX. Four open in the workbench. Nano LLM and Judge the Judge have their own pages. Card images are screenshots of the products.
+
+The workbench demos replaced fixed two- or three-state previews. Drizzle browses 150 graded sample chats, Auxiliaire searches 42 decisions and shows their transcript lines, Low Cortisol UX loses and restores a form and fits a photo to an upload limit, and Delivery Delegate applies the prototype's pickup rules. Everything runs in the visitor's browser. A visitor's photo, prompt and grades never leave it.

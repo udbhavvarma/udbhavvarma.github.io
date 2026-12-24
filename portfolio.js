@@ -14,19 +14,6 @@
     if (menu.open && !menu.contains(event.target)) menu.open = false;
   });
 
-  const permissionStates = {
-    waiting: ['Mum answers the door.', 'Didi is asleep. The rider needs the code on her phone to release the parcel.'],
-    planned: ['Mum has her own code.', 'In the proposed flow, Didi nominated Mum before dispatch. The courier can verify Mum for this parcel.'],
-  };
-  const permissionButtons = [...document.querySelectorAll('[data-permission]')];
-  permissionButtons.forEach(button => button.addEventListener('click', () => {
-    const state = button.dataset.permission;
-    const [title, explanation] = permissionStates[state];
-    document.getElementById('handoff-status').textContent = title;
-    document.getElementById('handoff-explanation').textContent = explanation;
-    document.querySelector('.handoff-result').dataset.state = state;
-    permissionButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-  }));
 
 })();
 
@@ -37,7 +24,7 @@
       name: 'Drizzle', chapters: [
         ['Why should a store owner have to learn Langfuse?', 'I use Langfuse to evaluate a conversational AI product. Even with access to the traces, I still have to write judge prompts, define what counts as a failure and check the verdicts. A Shopify founder deciding whether to keep a support bot has a store to run.', 'The design question', 'Could a founder upload a chat export and see how often the bot promised a delivery date it couldn’t verify?', 'Saanjh · Sample chat', '“When will my new purchase arrive?”', [['Assistant', 'Your new purchase will arrive on 20th December 2026.'], ['Customer', 'I live in 782001, courier says 28th Dec.']]],
         ['Start with the file the founder already has', 'I chose a chat export as the starting point. Drizzle infers the conversation structure, redacts emails and phone numbers in the browser and suggests checks the founder can edit. Each model verdict cites the message that triggered it.', 'Cost and coverage', 'I limit each report to five checks and a random sample of up to 50 chats. That keeps inference costs predictable, but a sample can miss rare failures.', 'Sample review', 'Did the bot ask for a pincode before giving a date?', [['Pass', 'It checked the location first.'], ['Skip', 'Nobody discussed a delivery date.']]],
-        ['Read the reply that failed the check', 'Of the 50 sample chats, 13 involved a delivery promise. In all 13, the bot gave a date before asking for a pincode. Open the chat to see how a customer ended up correcting it.', 'A change to try', 'Ask for the pincode, then look up the estimate. If the bot can’t verify a date, send the tracking link.', '', '', []],
+        ['Read the reply that failed the check', 'Three fictional stores, 150 graded chats. Each block is one conversation. At Saanjh, the bot promised a delivery date in 13 chats without asking for a pincode first in any of them. Pick a red block to read the reply that failed.', 'A change to try', 'Ask for the pincode, then look up the estimate. If the bot can’t verify a date, send the tracking link.', '', '', []],
         ['Would a store owner change the bot?', 'I’d give owners five minutes with their own report and ask which reply they would change. Then I’d compare a fresh sample after the edit, using the same check.', 'What I’d measure', 'How often owners agree with the flagged examples, and how often the same mistake recurs.', 'Proposed test', 'Did the next customer get a reliable date?', [['Compare', 'Similar delivery questions before and after the edit'], ['Also check', 'Did the assistant start dodging useful questions?']]],
       ],
     },
@@ -45,7 +32,7 @@
       name: 'Auxiliaire', chapters: [
         ['A new PM inherits two conflicting decisions', 'Imagine joining Tiffinly, a fictional lunch service, just before launch. The pricing kickoff says a free trial is too expensive. The growth review says to ship one. You need to explain the reversal to finance, and the PM who made the call is away.', 'The missing context', 'Which assumption changed, and where did the team discuss the evidence?', 'Tiffinly · Sample meetings', '“We’re not doing a free trial.”', [['3 Nov · Pricing kickoff', 'Offer 30% off the first month.'], ['24 Nov · Growth review', 'Switch to a seven-day trial.']]],
         ['A decision needs a history', 'In V1, I linked decisions to source material, follow-up actions and later reviews. For V2, I built a transcript extraction pipeline that flags a possible reversal and preserves both versions.', 'Human review', 'The model proposes the link. A person confirms what the team actually decided before it enters the log.', 'Decision log', 'What did we rule out, and why?', [['First concern', 'People claimed free lunches more than once.'], ['New evidence', 'Phone and address checks caught repeat attempts.']]],
-        ['71 of 118 trial users subscribed', 'The trial cost less per paying customer than the discount. Together with the new checks on repeat sign-ups, that changed the team’s view. Follow the two meetings to see where each reason came from.', 'Still unknown', 'The trial group had yet to reach its first renewal. The team couldn’t tell whether those customers would stay.', '', '', []],
+        ['71 of 118 trial users subscribed', 'The trial cost less per paying customer than the discount. Together with the new checks on repeat sign-ups, that changed the team’s view. Ask about it, then open the transcript to see where each reason came from.', 'Still unknown', 'The trial group had yet to reach its first renewal. The team couldn’t tell whether those customers would stay.', '', '', []],
         ['Can a teammate reconstruct the decision?', 'I’d ask someone who missed both meetings to explain the change using Auxiliaire. Then I’d compare their account with the original conversation.', 'What I’d check', 'Can they tell what changed, what evidence mattered and what the team still didn’t know?', 'Proposed test', 'Why did the team accept the risk this time?', [['Look for', 'Lower cost per paying customer and fewer repeat trials'], ['Watch for', 'An unsupported claim about renewal rates']]],
       ],
     },
@@ -53,7 +40,7 @@
       name: 'Delivery Delegate', chapters: [
         ['My sister’s parcel arrives while she’s asleep', 'Four of us order things online. Mum can be standing at the door with the rider while Didi, who placed the order, is asleep in another time zone. Her phone has the one-time password the rider needs.', 'The question', 'We knew the night before that Mum would be home. Could Didi arrange the pickup then?', 'A family delivery', 'Can Mum collect Didi’s parcel?', [['At the door', 'The rider and Mum'], ['On Didi’s phone', 'The delivery code']]],
         ['Where authorization breaks down', 'I modeled the recipient, collector and rider as separate roles. Each invitation had an expiry, a revocation path and an audit trail. Even with Mum’s acceptance on record, the rider still needed Didi’s OTP.', 'Integration constraint', 'Only the courier could issue a credential its rider would accept. That changed the design from a standalone app to a feature in order tracking.', 'Prototype', 'What would the rider see?', [['My app', 'Mum accepted the invitation.'], ['Courier’s app', 'Enter the original delivery code.']]],
-        ['The change belongs in order tracking', 'On eligible shipments, the courier could let Didi nominate Mum before dispatch. Mum would get her own code for that parcel, and the rider’s app would recognise it. Try both scenarios.', 'Scope', 'The demo simulates a courier policy change. It can’t authorise a real delivery.', '', '', []],
+        ['The change belongs in order tracking', 'On eligible shipments, the courier could let Didi nominate Mum before dispatch. Mum would get her own code for that parcel, and the rider’s app would recognise it. Change the settings to see when the parcel can be handed over.', 'Scope', 'The demo simulates a courier policy change. It can’t authorise a real delivery.', '', '', []],
         ['Would it save a second trip?', 'I’d propose a four-week pilot in one city. I’d compare similar eligible deliveries with and without a nominated collector, recording first attempts, doorstep time and support calls.', 'When I’d stop', 'Any rise in wrong-person deliveries or fraud claims would pause the pilot.', 'Proposed pilot', 'Could more parcels arrive on the first attempt?', [['Exclude', 'High-value and flagged shipments'], ['Allow', 'One collector per parcel, revocable until handover']]],
       ],
     },
@@ -61,7 +48,7 @@
       name: 'Low Cortisol UX', chapters: [
         ['Why does a photo upload mean typing my address twice?', 'A passport applicant leaves the form to compress a scan. The session expires. Signing in again takes a minute, but recreating every field across several pages takes much longer.', 'The constraint', 'I can’t control when a government portal signs someone out. What can a browser safely recover once they return?', 'Passport Seva · Example', 'Your session has expired.', [['On your computer', 'The resized photo'], ['Back on the form', 'Blank name, date of birth and address']]],
         ['Two kinds of data, two storage rules', 'I used the Web Crypto API to derive a key from a passphrase with PBKDF2 and encrypt reusable identity fields with AES-256-GCM. Draft recovery works separately, scoped to the portal and page.', 'Privacy tradeoff', 'Drafts are stored locally without encryption. The extension excludes passwords and verification codes and offers recovery for drafts under 24 hours old.', 'Chrome extension', 'What should come back?', [['Vault', 'Selected details you can reuse'], ['Draft', 'Supported fields from this page, restorable for 24 hours']]],
-        ['Try returning to the form', 'Choose a portal to see which fields the extension recognises. On the project page you can restore a sample draft and resize a photo without installing anything.', 'A boundary', 'The portal controls sign-in and session expiry. You still enter passwords and verification codes yourself.', '', '', []],
+        ['Lose the session, keep the form', 'Fill in the form, let it expire, then bring your answers back. The second tab shrinks a photo to a portal’s upload limit at the best quality that fits.', 'A boundary', 'The portal controls sign-in and session expiry. You still enter passwords and verification codes yourself.', '', '', []],
         ['What if the portal changes the form?', 'Restoring a parent’s name into the applicant field could be harder to spot than an empty box. I’d test reordered fields, renamed labels and a page that changes after a draft is saved.', 'What I’d count', 'Track incorrect entries separately from missing ones. A high recovery rate could hide a costly mismatch.', 'Proposed test', 'Can you trust each restored field?', [['Change', 'Move the parent’s name above the applicant’s.'], ['Expected', 'Restore only a confident match. Leave uncertain fields empty.']]],
       ],
     },
@@ -284,13 +271,4 @@
       status.textContent = 'Could not copy automatically. Select the address above, or use the email link.';
     }
   });
-})();
-
-/* Drizzle preview: fixed fictional evidence, with no backend or AI requests. */
-(() => {
-  const views = [...document.querySelectorAll('[data-drizzle-view]')];
-  views.forEach(button => button.addEventListener('click', () => {
-    views.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    document.querySelectorAll('[data-drizzle-panel]').forEach(panel => { panel.hidden = panel.dataset.drizzlePanel !== button.dataset.drizzleView; });
-  }));
 })();

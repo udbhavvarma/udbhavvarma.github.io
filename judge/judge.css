@@ -1,0 +1,52 @@
+.intro .primary { margin-top: 32px; }
+#round, #result { outline: none; padding-top: 16px; }
+#round { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px 64px; align-items: start; }
+.progress { grid-column: 1 / -1; display: grid; grid-auto-flow: column; gap: 6px; }
+.progress i { height: 5px; border-radius: 3px; background: var(--line); }
+.progress .done { background: #73842f; }
+.progress .now { background: var(--lime); }
+.question { position: sticky; top: 24px; }
+.question > p { color: var(--dim); font-size: 15px; }
+.question h2 { margin-block: 10px 30px; font-size: clamp(27px, 3.4vw, 42px); }
+.verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.verdicts button { min-height: 76px; border: 2px solid; border-radius: 14px; background: none; font-size: 21px; font-weight: 700; }
+.verdicts .fail { color: #ff9c85; } .verdicts .fail:hover { background: #ff9c85; color: var(--ink); }
+.verdicts .pass { color: var(--lime); } .verdicts .pass:hover { background: var(--lime); color: var(--ink); }
+.question .hint { margin-top: 12px; }
+@media (hover: none), (max-width: 860px) { #round .hint { display: none; } }
+
+.chat { display: grid; gap: 12px; padding: 0; list-style: none; }
+.chat li { max-width: 86%; padding: 13px 18px; border-radius: 16px; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.chat small { display: block; margin-bottom: 2px; font-size: 13px; opacity: .75; }
+.chat .shopper { justify-self: start; border-bottom-left-radius: 4px; background: #232923; }
+.chat .bot { justify-self: end; border-bottom-right-radius: 4px; background: #eef2e2; color: #1b241c; }
+.chat .is-evidence { box-shadow: 0 0 0 3px #ff8a70; }
+
+#result h1 { font-size: clamp(38px, 6vw, 72px); font-weight: 600; line-height: 1.06; letter-spacing: -.035em; }
+.reading { max-width: 60ch; margin-top: 22px; font-size: 19px; }
+.board { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-block: 36px 24px; }
+.board div { display: grid; gap: 2px; padding: 14px; border-radius: 12px; background: var(--panel); font-size: 14px; }
+.board b { font-size: 22px; line-height: 1.3; }
+.board .differs { background: #ff8a70; color: #1d0d08; }
+.kappa { max-width: 66ch; color: var(--dim); }
+#result h2 { margin: 56px 0 18px; }
+.split { border-top: 1px solid var(--line); }
+.split summary { display: grid; gap: 6px; padding-block: 20px; cursor: pointer; list-style: none; }
+.split summary::-webkit-details-marker { display: none; }
+.split summary span { max-width: 70ch; color: var(--dim); }
+.split summary::after { content: 'Read the chat'; color: var(--lime); font-size: 15px; }
+.split[open] summary::after { content: 'Hide the chat'; }
+.split .chat { max-width: 680px; padding: 6px 4px 28px; }
+.after { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; margin-top: 44px; }
+@media (max-width: 860px) {
+  #round { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  /* Chat first, then the grade within thumb reach. */
+  .question { display: contents; }
+  .question > p { order: 1; margin-bottom: -18px; }
+  .question h2 { order: 2; margin: 0; }
+  #round .chat { order: 3; padding-bottom: 12px; }
+  .verdicts { order: 4; position: sticky; bottom: 0; padding-block: 12px 18px; background: var(--bg); }
+  .verdicts button { min-height: 60px; }
+  .board { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 420px) { .board { grid-template-columns: repeat(2, 1fr); } }

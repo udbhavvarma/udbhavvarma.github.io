@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nano LLM: a language model running in your browser</title>
+    <meta name="description" content="I built a small language model from scratch. It runs on your device. Click any letter to see what else it considered, then change its mind." />
+    <meta property="og:title" content="Nano LLM: a language model running in your browser" />
+    <meta property="og:description" content="Click any letter to see what else the model considered, then change its mind." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://udbhavvarma.github.io/nano-llm/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+    <link rel="canonical" href="https://udbhavvarma.github.io/nano-llm/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../demos/lab.css" />
+    <link rel="stylesheet" href="nano-llm.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to the model</a>
+<header class="top"><a href="/#side-projects">← Udbhav Varma</a><a href="/judge/">Next: Judge the judge</a></header>
+
+<main id="main">
+    <div class="intro">
+        <h1>Change one letter and watch it change its mind</h1>
+        <p>I built a small language model from scratch. It learned to write from Shakespeare, one character at a time, and it’s running on your device now. Pick any letter it wrote to see what else it nearly said.</p>
+    </div>
+
+    <section class="writer" aria-label="Write with the model">
+        <form id="form">
+            <label for="prompt">Start a line</label>
+            <div class="prompt-row"><input id="prompt" type="text" value="ROMEO: What light" maxlength="60" autocomplete="off" spellcheck="false" /><button id="write" type="submit" disabled>Loading model</button></div>
+            <div class="heat"><label for="heat">Risk</label><input id="heat" type="range" min="0" max="1.4" step="0.1" value="0.7" aria-describedby="heat-note" /><span id="heat-note"></span></div>
+        </form>
+        <div class="page-and-choices">
+            <div class="page" id="page" role="group" aria-label="Generated text. Choose a letter to see the alternatives."></div>
+            <aside class="choices" id="choices" aria-live="polite"><p>Bright letters were easy guesses. Dim ones were a gamble. Choose any letter to see what else the model considered.</p></aside>
+        </div>
+        <p class="status" id="status" role="status"></p>
+    </section>
+
+    <section class="race" aria-labelledby="race-title">
+        <h2 id="race-title">The same words at a fraction of the work</h2>
+        <p>To choose each letter, a model looks back at everything written so far. Without a cache it recalculates all of it, every time. With one, it only processes the newest letter. Both lanes below run the same model and get equal time on your processor.</p>
+        <button id="race" type="button" disabled>Start the race</button>
+        <div class="lanes">
+            <div class="lane" id="lane-cached"><h3>With a cache</h3><p class="lane-text"></p><p class="lane-count">Letters processed: <b>0</b></p></div>
+            <div class="lane" id="lane-plain"><h3>Without a cache</h3><p class="lane-text"></p><p class="lane-count">Letters processed: <b>0</b></p></div>
+        </div>
+        <p class="race-result" id="race-result" role="status"></p>
+    </section>
+
+    <section class="notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">What’s inside</h2>
+        <dl>
+            <div><dt>Size</dt><dd><span id="params">0.8 million</span> parameters in 4 layers, compressed from 3.2 MB to 0.8 MB for the browser.</dd></div>
+            <div><dt>Built by hand</dt><dd>Tokenizer, attention, rotary positions, SwiGLU layers, KV cache, sampling and the training loop, in PyTorch.</dd></div>
+            <div><dt>Checked</dt><dd>The browser version picks the same letters as the PyTorch original in every test prompt.</dd></div>
+            <div><dt>Limits</dt><dd>It has learned the shape of a play, not what the words mean. It remembers <span id="context">256</span> characters and then stops.</dd></div>
+        </dl>
+    </section>
+</main>
+<footer class="foot"><a href="/#side-projects">All projects</a><a href="mailto:varmaudbhav03@gmail.com">Email me</a></footer>
+<noscript><p class="foot">The model runs in JavaScript. Turn it on to try this page.</p></noscript>
+<script type="module" src="nano-llm.js"></script>
+</body>
+</html>

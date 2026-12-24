@@ -1,9 +1,9 @@
 // Hairline line figures (vendor/hairline, MIT).
 // Hero: one figure per verb in the headline (shape, build, scale), joined by a path.
 // Projects: one figure per card.
-import { format, exploded, relay, loupe, branches, lockers } from './vendor/hairline/hairline.js';
+import { format, exploded, relay, loupe, branches, lockers, stack, sieve } from './vendor/hairline/hairline.js';
 
-const figures = { format, exploded, relay, loupe, branches, lockers };
+const figures = { format, exploded, relay, loupe, branches, lockers, stack, sieve };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const hero = document.getElementById('hero');
@@ -77,6 +77,9 @@ document.querySelectorAll('.project-figure[data-figure]').forEach((box) => {
   const mount = box.querySelector('.project-figure-mount');
   if (!make || !mount) return;
   make(mount, { theme: 'light', intensity: 0.6 });
-  // The figure sits above the card's button; a click on it picks the card too.
-  box.addEventListener('click', () => box.parentElement.querySelector('button[data-story]')?.click());
+});
+
+// The picture sits above the card's button or link; a click on it opens the card too.
+document.querySelectorAll('.project-figure').forEach((box) => {
+  box.addEventListener('click', () => box.parentElement.querySelector('button[data-story], a').click());
 });

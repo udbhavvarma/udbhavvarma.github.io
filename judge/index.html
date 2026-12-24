@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Judge the judge: would you trust an AI to grade your AI?</title>
+    <meta name="description" content="Grade eight support chats, then see where you and an AI judge disagree." />
+    <meta property="og:title" content="Judge the judge: would you trust an AI to grade your AI?" />
+    <meta property="og:description" content="Grade eight support chats, then see where you and an AI judge disagree." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://udbhavvarma.github.io/judge/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+    <link rel="canonical" href="https://udbhavvarma.github.io/judge/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../demos/lab.css" />
+    <link rel="stylesheet" href="judge.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to the chats</a>
+<header class="top"><a href="/#side-projects">← Udbhav Varma</a><a href="/nano-llm/">Next: Nano LLM</a></header>
+<main id="main">
+    <div class="intro" id="intro">
+        <h1>Would you trust an AI to grade your AI?</h1>
+        <p>Teams use one language model to grade another, then ship on the score. An AI judge has already graded these support chats. Grade eight yourself, then see where the two of you disagree. Some shoppers mix Hindi and English.</p>
+        <button class="primary" id="start" type="button" disabled>Loading chats</button>
+    </div>
+    <section id="round" tabindex="-1" aria-label="Grade the chat" hidden></section>
+    <section id="result" tabindex="-1" aria-label="Your result" hidden></section>
+</main>
+<footer class="foot"><a href="/#side-projects">All projects</a><span>The stores and chats are made up. The verdicts come from Drizzle, my chat-review tool.</span></footer>
+<noscript><p class="foot">This page needs JavaScript to show the chats.</p></noscript>
+<script type="module" src="judge.js"></script>
+</body>
+</html>
