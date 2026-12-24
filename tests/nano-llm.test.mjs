@@ -9,11 +9,14 @@ const weights = read('../nano-llm/weights.bin');
 const model = new NanoLLM(JSON.parse(read('../nano-llm/model.json')), weights.buffer.slice(weights.byteOffset, weights.byteOffset + weights.length));
 const reference = JSON.parse(read('../tools/nano-llm-reference.json'));
 
-for (const { prompt, logits, greedy } of reference) {
+for (const { prompt, logits, exact, greedy } of reference) {
   test(`matches PyTorch after ${JSON.stringify(prompt)}`, () => {
     const mine = model.read(model.encode(prompt)).logits;
     const worst = Math.max(...logits.map((v, i) => Math.abs(v - mine[i])));
     assert.ok(worst < 0.15, `largest logit difference ${worst}`);
+    // On the same 8-bit weights the port should be exact, up to float rounding.
+    const port = Math.max(...exact.map((v, i) => Math.abs(v - mine[i])));
+    assert.ok(port < 0.001, `largest difference on equal weights ${port}`);
 
     const ids = model.encode(prompt);
     const { cache, logits: first } = model.read(ids);

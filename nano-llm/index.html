@@ -58,7 +58,7 @@
         <dl>
             <div><dt>Size</dt><dd><span id="params">0.8 million</span> parameters in 4 layers, compressed from 3.2 MB to 0.8 MB for the browser.</dd></div>
             <div><dt>Built by hand</dt><dd>Tokenizer, attention, rotary positions, SwiGLU layers, KV cache, sampling and the training loop, in PyTorch.</dd></div>
-            <div><dt>Checked</dt><dd>The browser version picks the same letters as the PyTorch original in every test prompt.</dd></div>
+            <div><dt>Checked</dt><dd>With the same compressed weights, this page and my PyTorch version write identical text in every test. Compression itself can tip a close call.</dd></div>
             <div><dt>Limits</dt><dd>It has learned the shape of a play, not what the words mean. It remembers <span id="context">256</span> characters and then stops.</dd></div>
         </dl>
     </section>

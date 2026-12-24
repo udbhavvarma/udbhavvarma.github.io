@@ -50,15 +50,27 @@ params = sum(p.numel() for p in model.parameters())
 (out / "model.json").write_text(json.dumps(
     dict(config={k: getattr(cfg, k) for k in keys}, params=params, vocab=tok.chars, tensors=tensors), ensure_ascii=False))
 
+# The same PyTorch model on the rounded weights. Rounding can flip a near-tie, so greedy text is compared
+# with this one, and logits with both.
+rounded = CausalLM(cfg)
+rounded.load_state_dict(ckpt["model_state_dict"])
+rounded.eval()
+with torch.no_grad():
+    for p in rounded.parameters():
+        if p.ndim == 2:
+            scale = p.abs().amax(dim=1, keepdim=True).clamp(min=1e-12) / 127
+            p.copy_(torch.round(p / scale).clamp(-127, 127) * scale)
+
 reference = []
 with torch.no_grad():
     for prompt in ("ROMEO:\nWhat light", "First Citizen:\n", "To be, or not to be"):
         ids = tok.encode(prompt)
         logits = model(torch.tensor([ids]))[0][0, -1]
+        exact = rounded(torch.tensor([ids]))[0][0, -1]
         greedy = list(ids)
         for _ in range(40):
-            greedy.append(int(model(torch.tensor([greedy]))[0][0, -1].argmax()))
-        reference.append(dict(prompt=prompt, logits=[round(v, 5) for v in logits.tolist()], greedy=tok.decode(greedy)))
+            greedy.append(int(rounded(torch.tensor([greedy]))[0][0, -1].argmax()))
+        reference.append(dict(prompt=prompt, logits=[round(v, 5) for v in logits.tolist()], exact=[round(v, 5) for v in exact.tolist()], greedy=tok.decode(greedy)))
 (Path(__file__).parent / "nano-llm-reference.json").write_text(json.dumps(reference))
 
 print("config", ckpt["config"])
