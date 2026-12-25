@@ -135,3 +135,11 @@ test('good enough: the answer follows the range, not the raw rate', () => {
   assert.ok(range(20 + early.more, 0)[1] <= .05);
   assert.equal(Math.round(range(20, 0)[1] * 100), 14);
 });
+
+test('homepage: every inline script parses', async () => {
+  const { Script } = await import('node:vm');
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const scripts = [...page.matchAll(/<script(?![^>]*\b(?:src=|json|module))[^>]*>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length >= 2);
+  for (const [, code] of scripts) assert.doesNotThrow(() => new Script(code));
+});
