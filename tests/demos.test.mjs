@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { rankDecisions, collectDraft, fitJpeg, pickupReadiness } from '../demos/demos.js';
 import { incomeBite, margin, MODELS } from '../language-tax/language-tax.js';
 import { allowedHarm, claims, price, quantile, testsNeeded, world, worstRate } from '../insure-ai/risk.js';
+import { decide, guessColumns, parseTable, parseXlsx, range, toCsv } from '../good-enough/core.js';
 import { kappa, pickRound } from '../judge/judge.js';
 
 const json = name => JSON.parse(readFileSync(new URL(`../demos/data/${name}.json`, import.meta.url)));
@@ -108,4 +109,29 @@ test('insure an AI: sharing luck keeps the average and fattens the tail as the f
       assert.ok(Math.abs(p.worst - expected) < 50, `${share}: ${p.worst} against ${expected}`);
     }
   }
+});
+
+test('good enough: reads quoted CSV, pasted cells and semicolon files', () => {
+  assert.deepEqual(parseTable('\uFEFFa,b\r\n"x, ""y""\nz",2\r\n\r\n,3'), [['a', 'b'], ['x, "y"\nz', '2'], ['', '3']]);
+  assert.deepEqual(parseTable('a\tb\n1, 2\t3'), [['a', 'b'], ['1, 2', '3']]);
+  assert.deepEqual(parseTable('a;b\n1,5;2'), [['a', 'b'], ['1,5', '2']]);
+  const out = toCsv([['=1+1', '-5', 'a"b', '@x']]);
+  assert.equal(out, `\uFEFF'=1+1,-5,"a""b",'@x`);
+  assert.deepEqual(guessColumns(['Email', 'Language', 'AI sent it to']), { output: 2, group: 1 });
+});
+
+test('good enough: reads an Excel file, with gaps, line breaks and dates', async () => {
+  const file = readFileSync(new URL('./fixtures/sheet.xlsx', import.meta.url));
+  const rows = await parseXlsx(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
+  assert.deepEqual(rows, [['Invoice', 'AI total', 'Due', 'Note'], ['A & <B>\nline 2', '100.5', '2026-03-09', ''], ['C', '7', '', 'late']]);
+});
+
+test('good enough: the answer follows the range, not the raw rate', () => {
+  const costs = { mistakeCost: 10, checkCost: .5 };
+  assert.equal(decide({ checked: 20, wrong: 0, ...costs }).call, 'unsure');
+  assert.equal(decide({ checked: 60, wrong: 0, ...costs }).call, 'run');
+  assert.equal(decide({ checked: 60, wrong: 10, ...costs }).call, 'check');
+  const early = decide({ checked: 20, wrong: 0, ...costs });
+  assert.ok(range(20 + early.more, 0)[1] <= .05);
+  assert.equal(Math.round(range(20, 0)[1] * 100), 14);
 });

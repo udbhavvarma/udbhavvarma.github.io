@@ -13,8 +13,8 @@
 /* The lead project spans the grid, with its map across the top. */
 .project-feature { grid-column: 1 / -1; }
 .project-choice-caption { max-width: 40ch; margin-top: 10px; font-size: 15px; line-height: 1.5; opacity: .78; }
-.project-figure:not([data-figure]) { display: block; height: auto; background: #0b0d0c; }
-.project-figure:not([data-figure]) img { width: 100%; margin: 0; border-radius: 0; box-shadow: none; background: none; }
+.project-figure:not([data-figure]) { display: block; height: auto; background: none; }
+.project-figure:not([data-figure]) img { display: block; width: 100%; height: auto; aspect-ratio: auto; margin: 0; border-radius: 0; box-shadow: none; background: none; }
 @media (hover: hover) { .project-choice.project-feature:hover .project-figure img { transform: none; } }
 @media (min-width: 761px) {
   .project-feature .project-choice-body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
