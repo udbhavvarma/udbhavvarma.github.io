@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>The language tax: what AI costs in 470 languages</title>
-    <meta name="description" content="AI charges by the token, and the same sentence takes more tokens in some languages than others. See who pays more, and what it does to a global AI product." />
+    <title>The language tax: LLM token costs in 470 languages</title>
+    <meta name="description" content="LLM APIs bill per token, and BPE tokenizers split some languages into many more tokens than others. Token ratios for over 470 languages on seven tokenizers, mapped by country." />
     <meta property="og:image" content="https://udbhavvarma.github.io/assets/projects/language-tax.webp" />
     <meta property="og:title" content="The language tax" />
-    <meta property="og:description" content="The same sentence costs four times more in Burmese than in English. See who pays more for AI, and why it depends on who built the model." />
+    <meta property="og:description" content="The same text takes 4.2× the tokens in Burmese as in English on GPT-4o, and 15.7× on GPT-4. See what the tokenizer does to LLM costs, country by country." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://udbhavvarma.github.io/language-tax/" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -22,31 +22,31 @@
 </head>
 <body>
 <a class="skip" href="#atlas">Skip to the map</a>
-<header class="top"><a href="/#side-projects">← Udbhav Varma</a><a href="/judge/">Next: Judge the judge</a></header>
+<header class="top"><a href="/#side-projects">← Udbhav Varma</a><a href="/is-this-legal/">Next: Is this legal?</a></header>
 
 <main>
     <div class="intro">
         <h1>The language tax</h1>
-        <p>AI charges by the token. The same sentence takes more tokens in some languages than in others, so billions of people pay more to say the same thing. Who pays depends on who built the model.</p>
+        <p>LLM APIs bill per token, and the tokenizer decides how many tokens a sentence becomes. Byte-pair encoding learns its merges from a training corpus, so scripts that are rare in that corpus break into smaller pieces. On GPT-4o, the same text in Burmese takes 4.2× the tokens it takes in English.</p>
     </div>
 
     <section id="atlas" aria-label="World map">
         <div class="controls">
-            <fieldset id="models"><legend>Whose model</legend><div></div></fieldset>
+            <fieldset id="models"><legend>Tokenizer, with vocabulary size</legend><div></div></fieldset>
             <fieldset id="views"><legend>What to show</legend><div>
-                <button type="button" data-view="tax" aria-pressed="true">Cost of a sentence</button>
-                <button type="button" data-view="income" aria-pressed="false">Bite out of income</button>
-                <button type="button" data-view="profit" aria-pressed="false">Your profit</button>
+                <button type="button" data-view="tax" aria-pressed="true">Token ratio</button>
+                <button type="button" data-view="income" aria-pressed="false">Cost against income</button>
+                <button type="button" data-view="profit" aria-pressed="false">Gross margin</button>
             </div></fieldset>
         </div>
 
         <div class="business" id="business" hidden>
-            <p>Say you sell an AI assistant to the whole world for one monthly price. Where do you lose money?</p>
+            <p>Say you sell an LLM assistant worldwide on one monthly plan. Inference cost scales with the token ratio, and the price doesn’t. Where does margin go negative?</p>
             <div class="sliders">
                 <label>Monthly price <output id="price-out"></output><input type="range" id="price" min="1" max="30" step="1" value="10" /></label>
-                <label>Use per person, in English tokens <output id="usage-out"></output><input type="range" id="usage" min="0.25" max="6" step="0.25" value="2" /></label>
-                <label>What you pay per million tokens <output id="rate-out"></output><input type="range" id="rate" min="0.25" max="10" step="0.25" value="2" /></label>
-                <label class="check"><input type="checkbox" id="local" /> Lower the price where incomes are lower</label>
+                <label>Monthly usage per person, in English-equivalent tokens <output id="usage-out"></output><input type="range" id="usage" min="0.25" max="6" step="0.25" value="2" /></label>
+                <label>Blended inference cost per million tokens <output id="rate-out"></output><input type="range" id="rate" min="0.25" max="10" step="0.25" value="2" /></label>
+                <label class="check"><input type="checkbox" id="local" /> Scale the price to local GDP per person</label>
             </div>
         </div>
 
@@ -66,8 +66,8 @@
     </section>
 
     <section class="compare" aria-labelledby="compare-title">
-        <h2 id="compare-title">One sentence, counted</h2>
-        <p>This is Article 1 of the Universal Declaration of Human Rights. Each block is one token, and each token is billed.</p>
+        <h2 id="compare-title">One sentence, tokenized</h2>
+        <p>This is Article 1 of the Universal Declaration of Human Rights. Each block is one token. More tokens mean a bigger bill, a fuller context window and more decode steps when the model has to write it.</p>
         <label for="language">Compare English with</label>
         <input id="language" list="languages" autocomplete="off" spellcheck="false" /><datalist id="languages"></datalist>
         <p class="compare-error" id="compare-error" role="status"></p>
@@ -77,17 +77,18 @@
     <section class="so-what" aria-labelledby="so-title">
         <h2 id="so-title">What I’d do about it</h2>
         <div class="moves">
-            <div><h3>Pick the model by market</h3><p id="move-model"></p></div>
-            <div><h3>Budget in meaning</h3><p>A limit of 100,000 tokens gives an English speaker a long conversation and a Burmese speaker a short one. I’d set limits in messages, so a plan buys the same thing everywhere.</p></div>
-            <div><h3>Watch margin by language</h3><p>An average cost per user hides this completely. I’d track cost per conversation for each language from the first week, before growth in a new market turns it into a loss.</p></div>
+            <div><h3>Benchmark tokenizers per market</h3><p id="move-model"></p></div>
+            <div><h3>Set quotas in messages</h3><p>A 100,000-token quota gives an English speaker about four times the conversation it gives a Burmese speaker on GPT-4o. I’d meter messages for users and keep token limits internal.</p></div>
+            <div><h3>Track margin by language</h3><p>Blended cost per user hides this. I’d log tokens per message by detected language from the first week and alert on gross margin per language, before growth in a new market turns it negative.</p></div>
         </div>
     </section>
 
     <section class="method" aria-labelledby="method-title">
         <h2 id="method-title">How I measured it</h2>
-        <p>I ran every full translation of the Declaration I could find through seven published tokenizers, then divided each count by the English count for the same articles. It’s the same meaning each time, so the difference is the language.</p>
+        <p>I encoded 522 translations of the Declaration with seven published tokenizers: r50k_base (GPT-2), cl100k_base (GPT-4), o200k_base (GPT-4o), and those of Llama 3, DeepSeek V3, Gemma 3 and Qwen 3. All seven use byte-pair encoding. The token ratio is each translation’s count divided by the English count for the same articles, so the content stays constant and only the language and script change.</p>
+        <p>In UTF-8, a Devanagari or Burmese character takes three bytes. When the vocabulary holds no merge for a sequence, it falls back towards single bytes, so one character can cost up to three tokens. Larger vocabularies help only if the training text covered that script: Llama 3 has 128,000 entries and still needs 15.7× for Burmese.</p>
         <p>A country’s figure averages the languages people speak there, weighted by speakers, second languages included. Spoken varieties of Arabic are counted as written Standard Arabic. Incomes are GDP per person, adjusted for local prices.</p>
-        <p>One document is a formal, legal sample. Chat messages, slang and mixed languages will differ. Prices and speed also vary between models, and the map holds those equal. Several large companies don’t publish their tokenizer, so their models aren’t here.</p>
+        <p>The corpus is one formal, legal document, so chat, slang and code-mixed text will differ. The map holds price per token and tokens per answer equal across models, and real models vary on both. Several labs don’t publish a tokenizer, so their models aren’t here.</p>
         <p>Researchers documented this gap in 2023, in <cite>Language Model Tokenizers Introduce Unfairness Between Languages</cite> (Petrov and colleagues) and <cite>Do All Languages Cost the Same?</cite> (Ahia and colleagues). I wanted to see which countries it lands on, and what it does to a business.</p>
         <p>Data: Universal Declaration of Human Rights translations, Unicode CLDR for languages, population and GDP, and Natural Earth for borders, which follow who controls the land and not every country’s claims. <a href="SOURCES.txt">Sources and licences</a></p>
         <details><summary>See every country as a table</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Country table"><table id="table"></table></div></details>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Is this legal? A privacy law check for your code</title>
+<meta name="description" content="Point it at your code. It finds the personal data you collect, who receives it and what India’s DPDP Act, GDPR and CCPA expect, down to the line." />
+<meta property="og:title" content="Is this legal?" />
+<meta property="og:description" content="Your app has a privacy policy an LLM wrote. Check whether your code agrees with it." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://udbhavvarma.github.io/is-this-legal/" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#fdf0a0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23fdf0a0'/%3E%3Cpath d='M7 0v32' stroke='%23d6402b' stroke-width='1.5'/%3E%3Ctext x='19.5' y='24' font-family='sans-serif' font-weight='700' font-size='22' fill='%231d2b6f' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E" />
+<link rel="canonical" href="https://udbhavvarma.github.io/is-this-legal/" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to the check</a>
+<div class="pad">
+<header class="top"><a href="https://udbhavvarma.github.io/#side-projects">Udbhav Varma</a><p id="countdown"></p></header>
+<main id="main">
+  <section class="ask" aria-labelledby="title">
+    <h1 id="title">Is this legal?</h1>
+    <p class="answer" id="answer" role="status" hidden></p>
+    <div id="start">
+      <p class="lede">You shipped the app in a weekend, and an LLM wrote the privacy policy. Your code may be doing things that policy never mentions. Point this at the code and it will show you which ones, line by line.</p>
+      <fieldset class="laws"><legend>Where are your users?</legend>
+        <label><input type="checkbox" name="law" value="dpdp" checked /> India <small>DPDP Act</small></label>
+        <label><input type="checkbox" name="law" value="gdpr" checked /> EU or UK <small>GDPR</small></label>
+        <label><input type="checkbox" name="law" value="ccpa" checked /> California <small>CCPA</small></label>
+      </fieldset>
+      <div class="ways">
+        <label class="button" id="folder-label">Choose a code folder<input id="folder" type="file" webkitdirectory multiple /></label>
+        <button type="button" class="plain" id="try">Try it on a sample app</button>
+      </div>
+      <form id="repo-form"><label for="repo">Or paste a public GitHub link</label><div><input id="repo" type="text" inputmode="url" placeholder="github.com/you/your-app" autocomplete="off" spellcheck="false" /><button type="submit">Check</button></div></form>
+      <p class="promise">Your code is read in this browser tab. It isn’t uploaded.</p>
+      <p class="error" id="error" role="alert"></p>
+    </div>
+  </section>
+  <section id="results" hidden aria-label="Results"></section>
+  <section class="beyond" aria-labelledby="beyond-title">
+    <h2 id="beyond-title">What your code can’t tell you</h2>
+    <p>The scan reads files. These take a person, and India’s rules ask for all of them.</p>
+    <dl>
+      <div><dt>Who tells users about a breach?</dt><dd>You have to tell each affected person without delay. The Data Protection Board needs a first description without delay too, and the full details within 72 hours. <cite>Act s.8(6), Rule 7</cite></dd></div>
+      <div><dt>Can you prove someone agreed?</dt><dd>If a person disputes it, you have to show the notice you gave and the consent they gave. Save both, with the version and the time. <cite>Act s.6(10)</cite></dd></div>
+      <div><dt>Can people read the notice?</dt><dd>They must be able to choose English or any of the languages in the Constitution’s Eighth Schedule, such as Hindi, Tamil or Bengali. <cite>Act s.5(3)</cite></dd></div>
+      <div><dt>What have your vendors signed?</dt><dd>You stay responsible for what your vendors do with the data. You need a contract with each one, and it has to cover security. <cite>Act s.8(1) and (2), Rule 6(1)(f)</cite></dd></div>
+    </dl>
+  </section>
+  <section class="beyond" aria-labelledby="when-title">
+    <h2 id="when-title">When India’s law starts</h2>
+    <p>The rules were published in the Gazette of India on 13 November 2025, and most duties start eighteen months later, in May 2027. Failing to secure personal data can cost up to ₹250 crore, and failing to report a breach up to ₹200 crore. The Act lets the government excuse some startups from parts of it, but it has to name them first.</p>
+    <p><a href="https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf">Read the Act</a> <a href="https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf">Read the Rules</a> <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">Read the GDPR</a> <a href="https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf">Read the CCPA</a></p>
+  </section>
+</main>
+<footer><p>This finds problems a script can see. It misses things, it can be wrong, and it isn’t legal advice. Take the results to a lawyer before you launch.</p></footer>
+</div>
+<noscript><p class="error">The check runs in JavaScript. Turn it on to use this page.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

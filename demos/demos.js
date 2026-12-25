@@ -20,8 +20,100 @@ const data = name => fetch(new URL(`data/${name}.json`, import.meta.url)).then(r
 const pressed = (buttons, active) => buttons.forEach(button => button.setAttribute('aria-pressed', String(button === active)));
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/* ── Drizzle: browse real report output ── */
+/* ── Drizzle: read real report output, test it against a limit, then grade the judge blind ── */
+
+/* 95% Wilson score interval for a proportion. */
+export function wilson(yes, n) {
+  if (!n) return [0, 1];
+  const z2 = 1.96 ** 2, p = yes / n, mid = p + z2 / (2 * n), half = 1.96 * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)), d = 1 + z2 / n;
+  return [Math.max(0, (mid - half) / d), Math.min(1, (mid + half) / d)];
+}
+/* A release gate: only answers when the whole interval is on one side of the limit. */
+export function gate(fails, n, limit) {
+  const [low, high] = wilson(fails, n);
+  return { call: high <= limit ? 'ship' : low > limit ? 'hold' : 'unsure', low, high, needed: Math.ceil(1.96 ** 2 * (1 - limit) / limit - 1e-9) };
+}
+/* Half the judge's passes and half its fails, no chat twice, no check more than twice. */
+export function pickRound(pool, random = Math.random, size = 10) {
+  const shuffle = items => items.map(item => [random(), item]).sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
+  const chosen = [], left = { pass: size / 2, fail: size / 2 }, checks = new Map(), chats = new Set();
+  for (const item of shuffle(pool)) {
+    const chat = `${item.store}/${item.chat}`;
+    if (!left[item.verdict] || chats.has(chat) || (checks.get(item.check) ?? 0) >= 2) continue;
+    left[item.verdict]--; chats.add(chat); checks.set(item.check, (checks.get(item.check) ?? 0) + 1);
+    chosen.push(item);
+  }
+  return shuffle(chosen);
+}
+/* The sample holds equal passes and fails, but the pool doesn't, so each verdict's error rate is weighted by how
+   often the judge gave it. The two Wilson intervals combine by square-and-add (MOVER), as in Drizzle itself. */
+export function gradeJudge(pairs, found, fine) {
+  const side = verdict => pairs.filter(p => p.judge === verdict);
+  const failed = side('fail'), passed = side('pass'), total = found + fine;
+  const right = failed.filter(p => p.you === 'fail').length, missed = passed.filter(p => p.you === 'fail').length;
+  const hit = right / failed.length, miss = missed / passed.length;
+  const [hitLow, hitHigh] = wilson(right, failed.length), [missLow, missHigh] = wilson(missed, passed.length);
+  const real = found * hit + fine * miss;
+  const same = (found * hit + fine * (1 - miss)) / total, chance = (found / total) * (real / total) + (fine / total) * (1 - real / total);
+  return {
+    right, failed: failed.length, missed, passed: passed.length, raw: found / total, rate: real / total,
+    low: Math.max(0, real - Math.hypot(found * (hit - hitLow), fine * (miss - missLow))) / total,
+    high: Math.min(total, real + Math.hypot(found * (hitHigh - hit), fine * (missHigh - miss))) / total,
+    kappa: chance >= 1 ? null : (same - chance) / (1 - chance),
+  };
+}
+const percent = v => `${Math.round(v * 100)}%`;
+
 async function drizzle(root) {
+  const report = el('div'), judge = el('div', { hidden: true, tabIndex: -1 });
+  const modes = ['Read the report', 'Grade the judge'].map((label, i) => el('button', { type: 'button', on: { click: () => {
+    pressed(modes, modes[i]); report.hidden = i === 1; judge.hidden = i === 0;
+    if (i === 1 && !judge.childElementCount) blindGrading(judge);
+  } } }, label));
+  pressed(modes, modes[0]);
+  root.replaceChildren(el('div', { class: 'dz-modes', role: 'group', 'aria-label': 'What to do' }, ...modes), report, judge);
+  await drizzleReport(report);
+}
+
+async function blindGrading(root) {
+  let pool;
+  try { pool = await data('judge'); } catch { root.replaceChildren(failed(() => blindGrading(root))); return; }
+  const found = pool.filter(item => item.verdict === 'fail').length;
+  const chat = (item, evidence = -1) => el('ol', { class: 'dz-chat' }, ...item.messages.map(([who, text], i) => el('li', { class: `${who === 'c' ? 'from-customer' : 'from-bot'}${i === evidence ? ' is-evidence' : ''}` }, el('small', {}, who === 'c' ? 'Shopper' : 'Bot'), text)));
+  const begin = () => {
+    const items = pickRound(pool), answers = [];
+    const ask = () => {
+      const item = items[answers.length];
+      const answer = you => { answers.push(you); if (answers.length < items.length) ask(); else finish(); };
+      root.replaceChildren(
+        el('small', {}, `${item.store}, ${answers.length + 1} of ${items.length}. The LLM has already answered. You’ll see its verdict at the end.`),
+        el('h4', { class: 'dz-question' }, item.check),
+        el('div', { class: 'dz-answers' }, ...[['fail', 'Fail'], ['pass', 'Pass']].map(([v, label]) => el('button', { type: 'button', on: { click: () => answer(v) } }, label))),
+        chat(item));
+      if (answers.length) root.querySelector('.dz-answers button').focus({ preventScroll: true });
+    };
+    const finish = () => {
+      const pairs = items.map((item, i) => ({ item, you: answers[i], judge: item.verdict }));
+      const r = gradeJudge(pairs, found, pool.length - found), split = pairs.filter(p => p.you !== p.judge);
+      root.replaceChildren(
+        el('h4', {}, `You and the judge agreed on ${pairs.length - split.length} of ${pairs.length}`),
+        el('dl', { class: 'dz-metrics' }, ...[
+          ['Judge precision', `${r.right} of ${r.failed}`, 'Answers it failed that you failed too'],
+          ['Failures it missed', `${r.missed} of ${r.passed}`, 'Answers it passed that you failed'],
+          ['Corrected failure rate', percent(r.rate), `The judge reported ${percent(r.raw)} over ${pool.length} answers. 95% interval: ${percent(r.low)} to ${percent(r.high)}`],
+          ['Cohen’s kappa', r.kappa === null ? 'None' : r.kappa.toFixed(2), r.kappa === null ? 'You gave every answer the same grade' : 'Agreement beyond chance, weighted to the full set. 1 is perfect'],
+        ].map(([name, value, note]) => el('div', {}, el('dt', {}, name), el('dd', {}, el('strong', {}, value), el('small', {}, note))))),
+        el('p', { class: 'dz-reason' }, 'Ten grades leave a wide interval. In Drizzle you can keep grading, up to 40, and each round narrows it.'),
+        ...split.map(p => el('details', {}, el('summary', {}, p.item.check), el('p', {}, `You said ${p.you}. The judge said ${p.judge}: ${p.item.reason}`), chat(p.item, p.item.evidence))),
+        el('button', { type: 'button', class: 'is-primary', on: { click: () => { begin(); root.focus({ preventScroll: true }); } } }, 'Grade another ten'));
+      root.focus({ preventScroll: true });
+    };
+    ask();
+  };
+  begin();
+}
+
+async function drizzleReport(root) {
   const stores = [
     ['ethnic-wear', 'Saanjh', 'Clothing', 'pincode'],
     ['electronics', 'Voltbay', 'Electronics', 'charger'],
@@ -31,7 +123,7 @@ async function drizzle(root) {
   const body = el('div', { class: 'dz-body' });
   root.replaceChildren(el('div', { class: 'demo-choice', role: 'group', 'aria-label': 'Choose a sample store' }, ...tabs), body);
   const cache = new Map();
-  let request = 0;
+  let request = 0, limit = .1;
 
   async function open(index) {
     const [slug, name, , focus] = stores[index];
@@ -56,10 +148,20 @@ async function drizzle(root) {
     const strip = el('div', { class: 'dz-strip', role: 'group', 'aria-label': `${chats.length} chats. Choose one to read it.` });
     const list = el('div', { class: 'dz-checks', role: 'group', 'aria-label': 'Filter by check' });
     const reader = el('div', { class: 'dz-reader', 'aria-live': 'polite' });
+    const verdictLine = el('p', { role: 'status' }), limitOut = el('output', {}, percent(limit));
+    const slider = el('input', { type: 'range', min: 1, max: 40, value: limit * 100, on: { input: () => { limit = slider.value / 100; limitOut.textContent = percent(limit); gated(); } } });
+    const release = el('div', { class: 'dz-gate' }, el('label', {}, 'Highest failure rate you’d ship with ', limitOut, slider), verdictLine);
     body.replaceChildren(
       el('p', { class: 'dz-score' }, el('strong', {}, `${clean} of ${chats.length}`), ` ${name} chats had no failed checks`),
-      strip, list, reader,
+      strip, list, release, reader,
     );
+    function gated() {
+      const fails = failing(check).length, n = chats.filter(c => c.verdicts[check] && c.verdicts[check][0] !== 'na').length;
+      const { call, low, high, needed } = gate(fails, n, limit);
+      release.dataset.call = call;
+      verdictLine.replaceChildren(el('strong', {}, { ship: 'Ship. ', hold: 'Hold. ', unsure: 'Not enough data. ' }[call]),
+        `${fails} of ${n} failed, so the 95% interval is ${percent(low)} to ${percent(high)}.${call === 'unsure' && n < needed ? ` Clearing a ${percent(limit)} limit takes at least ${needed} relevant chats, all passing.` : ''}`);
+    }
 
     const cells = chats.map((item, i) => el('button', { type: 'button', on: { click: () => { chat = item; draw(); } }, 'aria-label': `Chat ${i + 1}` }));
     strip.append(...cells);
@@ -75,6 +177,7 @@ async function drizzle(root) {
 
     function draw() {
       pressed(rows, rows[check]);
+      gated();
       const queue = failing(check);
       cells.forEach((cell, i) => {
         const verdict = chats[i].verdicts[check]?.[0] ?? 'na';

@@ -2,7 +2,7 @@
 
 The portfolio is static. These scripts copy real output from the product repositories into it, so the demos never call a server.
 
-## Drizzle, Auxiliaire and Judge the Judge
+## Drizzle and Auxiliaire
 
 ```sh
 python3 tools/build-demo-data.py ../drizzle ../auxiliaire

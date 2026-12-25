@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nano LLM: a language model running in your browser</title>
-    <meta name="description" content="I built a small language model from scratch. It runs on your device. Click any letter to see what else it considered, then change its mind." />
-    <meta property="og:title" content="Nano LLM: a language model running in your browser" />
-    <meta property="og:description" content="Click any letter to see what else the model considered, then change its mind." />
+    <title>Nano: the most powerful model in this browser tab</title>
+    <meta name="description" content="A language model I wrote from scratch, running on your device. It has read Shakespeare and nothing else. Ask it to fix your production bug." />
+    <meta property="og:title" content="Nano: the most powerful model in this browser tab" />
+    <meta property="og:description" content="It runs on your device, costs nothing and has read exactly one author. Ask it to fix your production bug." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://udbhavvarma.github.io/nano-llm/" />
     <meta name="twitter:card" content="summary" />
@@ -20,20 +20,48 @@
     <link rel="stylesheet" href="nano-llm.css" />
 </head>
 <body>
-<a class="skip" href="#main">Skip to the model</a>
-<header class="top"><a href="/#side-projects">← Udbhav Varma</a><a href="/judge/">Next: Judge the judge</a></header>
+<a class="skip" href="#main">Skip to the chat</a>
+<header class="top"><a href="/#side-projects">← Udbhav Varma</a><a href="/language-tax/">Next: The language tax</a></header>
 
 <main id="main">
-    <div class="intro">
-        <h1>Change one letter and watch it change its mind</h1>
-        <p>I built a small language model from scratch. It learned to write from Shakespeare, one character at a time, and it’s running on your device now. Pick any letter it wrote to see what else it nearly said.</p>
+    <div class="launch" id="launch">
+        <h1>Introducing Nano</h1>
+        <p class="launch-line">the most powerful language model in this browser tab.</p>
+        <ol class="boot" id="boot" aria-label="Loading"></ol>
+    </div>
+
+    <section class="chat" aria-label="Chat with Nano">
+        <div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+        <div class="tries" id="tries" role="group" aria-label="Things to ask"></div>
+        <form id="ask"><label class="sr" for="question">Ask Nano</label><input id="question" type="text" maxlength="90" autocomplete="off" placeholder="ask it anything. it has read one author." /><button type="submit" id="send" disabled>Loading</button></form>
+        <p class="fine">nano can make mistakes. nano can only make mistakes.</p>
+    </section>
+
+    <section class="bench" aria-labelledby="bench-title">
+        <h2 id="bench-title">State of the art, somewhere</h2>
+        <p>every launch needs benchmarks. these run live on your device, so if the numbers are bad, that’s partly on you.</p>
+        <button type="button" class="primary" id="bench-run" disabled>Run the benchmarks</button>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark results"><table id="bench" hidden><thead><tr><th scope="col">Benchmark</th><th scope="col">Question</th><th scope="col">What Nano said</th><th scope="col">Mark</th></tr></thead><tbody></tbody></table></div>
+        <p class="bench-result" id="bench-result" role="status"></p>
+        <dl class="wins" id="wins" hidden>
+            <div><dt>Cost per million tokens</dt><dd>$0.00. you’re paying for the electricity.</dd></div>
+            <div><dt>Your prompts sent to a server</dt><dd>none. there’s no server. there’s a portfolio.</dd></div>
+            <div><dt>Digits it knows</dt><dd>one. it’s 3. Shakespeare’s text only had the one.</dd></div>
+            <div><dt>Risk of superintelligence</dt><dd>it forgets everything after <span id="context">256</span> characters. it can’t plan a coup. it can’t plan a sentence.</dd></div>
+        </dl>
+    </section>
+
+    <div class="serious">
+        <h2>Okay, the serious part</h2>
+        <p>The jokes are a wrapper. The model underneath is a real decoder-only transformer. I wrote the tokenizer, attention, rotary embeddings, SwiGLU layers, KV cache and training loop in PyTorch, then ported inference to JavaScript by hand.</p>
+        <p>Every reply is sampled one character at a time from a probability distribution. Here you can open that distribution, force a different character and watch the rest of the text change.</p>
     </div>
 
     <section class="writer" aria-label="Write with the model">
         <form id="form">
             <label for="prompt">Start a line</label>
             <div class="prompt-row"><input id="prompt" type="text" value="ROMEO: What light" maxlength="60" autocomplete="off" spellcheck="false" /><button id="write" type="submit" disabled>Loading model</button></div>
-            <div class="heat"><label for="heat">Risk</label><input id="heat" type="range" min="0" max="1.4" step="0.1" value="0.7" aria-describedby="heat-note" /><span id="heat-note"></span></div>
+            <div class="heat"><label for="heat">Temperature</label><input id="heat" type="range" min="0" max="1.4" step="0.1" value="0.7" aria-describedby="heat-note" /><span id="heat-note"></span></div>
         </form>
         <div class="page-and-choices">
             <div class="page" id="page" role="group" aria-label="Generated text. Choose a letter to see the alternatives."></div>
@@ -43,12 +71,12 @@
     </section>
 
     <section class="race" aria-labelledby="race-title">
-        <h2 id="race-title">The same words at a fraction of the work</h2>
-        <p>To choose each letter, a model looks back at everything written so far. Without a cache it recalculates all of it, every time. With one, it only processes the newest letter. Both lanes below run the same model and get equal time on your processor.</p>
+        <h2 id="race-title">What a KV cache buys you</h2>
+        <p>Attention needs a key and a value for every earlier character. Without a cache, the model recomputes all of them at each step. With one, it computes a single new pair and reuses the rest. Both lanes run the same weights and get equal time on your processor.</p>
         <button id="race" type="button" disabled>Start the race</button>
         <div class="lanes">
-            <div class="lane" id="lane-cached"><h3>With a cache</h3><p class="lane-text"></p><p class="lane-count">Letters processed: <b>0</b></p></div>
-            <div class="lane" id="lane-plain"><h3>Without a cache</h3><p class="lane-text"></p><p class="lane-count">Letters processed: <b>0</b></p></div>
+            <div class="lane" id="lane-cached"><h3>With a cache</h3><p class="lane-text"></p><p class="lane-count">Tokens processed: <b>0</b></p></div>
+            <div class="lane" id="lane-plain"><h3>Without a cache</h3><p class="lane-text"></p><p class="lane-count">Tokens processed: <b>0</b></p></div>
         </div>
         <p class="race-result" id="race-result" role="status"></p>
     </section>
@@ -56,10 +84,10 @@
     <section class="notes" aria-labelledby="notes-title">
         <h2 id="notes-title">What’s inside</h2>
         <dl>
-            <div><dt>Size</dt><dd><span id="params">0.8 million</span> parameters in 4 layers, compressed from 3.2 MB to 0.8 MB for the browser.</dd></div>
-            <div><dt>Built by hand</dt><dd>Tokenizer, attention, rotary positions, SwiGLU layers, KV cache, sampling and the training loop, in PyTorch.</dd></div>
-            <div><dt>Checked</dt><dd>With the same compressed weights, this page and my PyTorch version write identical text in every test. Compression itself can tip a close call.</dd></div>
-            <div><dt>Limits</dt><dd>It has learned the shape of a play, not what the words mean. It remembers <span id="context">256</span> characters and then stops.</dd></div>
+            <div><dt>Architecture</dt><dd>4 pre-norm decoder layers with RoPE, RMSNorm and SwiGLU. <span id="params">0.8 million</span> parameters, 256-character context.</dd></div>
+            <div><dt>Tokenizer</dt><dd>Character level, 65 symbols. The training text is a collection of Shakespeare’s plays.</dd></div>
+            <div><dt>Quantisation</dt><dd>Weights are stored as 8-bit integers: 3.2 MB as float32, 0.8 MB here.</dd></div>
+            <div><dt>Parity</dt><dd>On the same 8-bit weights, this port’s logits match PyTorch to within 0.001 and greedy decoding gives identical text on every test prompt.</dd></div>
         </dl>
     </section>
 </main>

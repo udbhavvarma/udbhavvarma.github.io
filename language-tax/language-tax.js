@@ -1,6 +1,6 @@
 export const MODELS = [
-  ['gpt2', 'GPT-2', 2019], ['gpt4', 'GPT-4', 2023], ['gpt4o', 'GPT-4o', 2024],
-  ['llama3', 'Llama 3', 2024], ['deepseek', 'DeepSeek V3', 2024], ['gemma3', 'Gemma 3', 2025], ['qwen3', 'Qwen 3', 2025],
+  ['gpt2', 'GPT-2', '50k'], ['gpt4', 'GPT-4', '100k'], ['gpt4o', 'GPT-4o', '200k'],
+  ['llama3', 'Llama 3', '128k'], ['deepseek', 'DeepSeek V3', '128k'], ['gemma3', 'Gemma 3', '262k'], ['qwen3', 'Qwen 3', '152k'],
 ];
 /* Share of income one conversation takes, compared with an English speaker in the US. */
 export const incomeBite = (tax, gdp, usGdp) => tax * usGdp / gdp;
@@ -13,9 +13,9 @@ export function margin({ tax, gdp, usGdp, price, usage, rate, local }) {
 const RAMP = ['#38261f', '#61382a', '#8f4a2f', '#bf5d34', '#ea7440', '#ff9f72', '#ffd6bf'];
 const BLUE = ['#2f5f88', '#4f9dde'];
 const VIEWS = {
-  tax: { stops: [1, 1.25, 1.5, 2, 3, 5, 9], colours: [BLUE[1], ...RAMP], labels: ['Cheaper than English', '1–1.25×', '1.25–1.5×', '1.5–2×', '2–3×', '3–5×', '5–9×', 'Over 9×'] },
-  income: { stops: [1, 2, 4, 8, 16, 32, 64], colours: [BLUE[1], ...RAMP], labels: ['Smaller than in the US', '1–2×', '2–4×', '4–8×', '8–16×', '16–32×', '32–64×', 'Over 64×'] },
-  profit: { stops: [-1, -.25, 0, .25, .5], colours: [RAMP[5], RAMP[4], RAMP[2], '#27435a', BLUE[0], BLUE[1]], labels: ['Lose more than the price', 'Lose 25–100%', 'Lose up to 25%', 'Keep up to 25%', 'Keep 25–50%', 'Keep over 50%'] },
+  tax: { stops: [1, 1.25, 1.5, 2, 3, 5, 9], colours: [BLUE[1], ...RAMP], labels: ['Under 1×', '1–1.25×', '1.25–1.5×', '1.5–2×', '2–3×', '3–5×', '5–9×', 'Over 9×'] },
+  income: { stops: [1, 2, 4, 8, 16, 32, 64], colours: [BLUE[1], ...RAMP], labels: ['Under 1× the US', '1–2×', '2–4×', '4–8×', '8–16×', '16–32×', '32–64×', 'Over 64×'] },
+  profit: { stops: [-1, -.25, 0, .25, .5], colours: [RAMP[5], RAMP[4], RAMP[2], '#27435a', BLUE[0], BLUE[1]], labels: ['Below −100%', '−100% to −25%', '−25% to 0%', '0% to 25%', '25% to 50%', 'Over 50%'] },
 };
 
 function app(data) {
@@ -39,15 +39,15 @@ function app(data) {
   const colour = v => { const { stops, colours } = VIEWS[state.view]; const i = stops.findIndex(s => v < s); return colours[i < 0 ? stops.length : i]; };
   const describe = c => {
     const v = value(c);
-    if (state.view === 'tax') return v < 1 ? `${Math.round((1 - v) * 100)}% cheaper than English` : `${times(v)} the English cost`;
-    if (state.view === 'income') return `${times(v)} the bite it takes in the US`;
+    if (state.view === 'tax') return `${times(v)} the English token count`;
+    if (state.view === 'income') return `${times(v)} the US cost relative to income`;
     const paid = business().price * (business().local ? Math.min(1, Math.max(.2, c.gdp / usGdp)) : 1), money = v * paid;
-    return `${money < 0 ? 'You lose' : 'You make'} $${Math.abs(money).toFixed(2)} per person a month`;
+    return `${v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100))}% gross margin, or ${money < 0 ? '−' : ''}$${Math.abs(money).toFixed(2)} per person a month`;
   };
 
   /* Controls */
-  const modelButtons = MODELS.map(([, name, year], i) => {
-    const b = make('button', { type: 'button' }, name, make('small', {}, String(year)));
+  const modelButtons = MODELS.map(([, name, vocabulary], i) => {
+    const b = make('button', { type: 'button' }, name, make('small', {}, vocabulary));
     b.addEventListener('click', () => { stopIntro(); state.model = i; draw(); });
     return b;
   });
@@ -113,14 +113,14 @@ function app(data) {
     const total = list => list.reduce((sum, [c]) => sum + c.pop, 0);
     if (state.view === 'tax') {
       const hit = values.filter(([, v]) => v >= 2);
-      return [people(total(hit)), ` live in the ${hit.length} countries where ${model()} needs at least twice as many tokens as English, on average.`];
+      return [people(total(hit)), ` live in the ${hit.length} countries where the average token ratio on ${model()}’s tokenizer is 2× or higher.`];
     }
     if (state.view === 'income') {
       const hit = values.filter(([, v]) => v >= 10);
-      return [people(total(hit)), ` live where a conversation with ${model()} takes at least ten times the bite out of income it takes in the US.`];
+      return [people(total(hit)), ` live where the same ${model()} conversation costs at least ten times as much, relative to income, as it does in the US.`];
     }
     const hit = values.filter(([, v]) => v < 0);
-    return hit.length ? [`You lose money in ${hit.length} of ${countries.length} countries`, `, home to ${people(total(hit))}.`] : ['You make money everywhere', '. Try a different model or heavier use.'];
+    return hit.length ? [`Gross margin is negative in ${hit.length} of ${countries.length} countries`, `, home to ${people(total(hit))}.`] : ['Gross margin is positive everywhere', '. Try another tokenizer or heavier usage.'];
   }
 
   function draw() {
@@ -146,7 +146,7 @@ function app(data) {
       const row = make('button', { type: 'button', disabled: k === 'eng' }, make('span', {}, short(languages[k].name), make('small', {}, `${share < 1 ? 'under 1' : Math.round(share)}% speak it`)), make('i'), make('b', {}, times(v)));
       row.children[1].style.setProperty('--w', v / widest);
       row.addEventListener('click', () => { state.language = k; field.value = languages[k].name; $('compare-error').textContent = ''; sentences(); document.querySelector('.compare').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
-      if (k !== 'eng') row.setAttribute('aria-label', `${short(languages[k].name)}, ${times(v)} the English cost. Compare a sentence.`);
+      if (k !== 'eng') row.setAttribute('aria-label', `${short(languages[k].name)}, ${times(v)} the English token count. Compare a sentence.`);
       return row;
     }));
     sentences();
@@ -161,7 +161,7 @@ function app(data) {
   scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) * .72;
 
   const hindi = languages.hin.tax, find = key => hindi[data.tokenizers.indexOf(key)];
-  $('move-model').textContent = `Hindi costs ${times(find('gpt4o'))} English on GPT-4o and ${times(find('qwen3'))} on Qwen 3. On DeepSeek and Qwen, Chinese is cheaper than English. A model that wins on list price can still be the expensive one for your users.`;
+  $('move-model').textContent = `Hindi’s token ratio is ${times(find('gpt4o'))} on GPT-4o and ${times(find('qwen3'))} on Qwen 3. Chinese drops below 1× on DeepSeek, Gemma and Qwen. Compare models on price per message in the languages you serve, because the lowest price per token can produce the highest bill.`;
   const head = ['Country', 'People, millions', ...MODELS.map(m => m[1])];
   $('table').append(make('thead', {}, make('tr', {}, ...head.map(h => make('th', { scope: 'col' }, h)))), make('tbody', {}, ...sorted.map(c => make('tr', {}, make('th', { scope: 'row' }, c.name), make('td', {}, c.pop.toFixed(1)), ...order.map(i => make('td', {}, `${c.tax[i].toFixed(2)}×`))))));
 }

@@ -17,17 +17,17 @@ Open `http://127.0.0.1:3105/`. No dependency installation or build step is requi
 - `index.html`: content, existing visual system, terminal, and original product interactions.
 - `portfolio.css`: responsive presentation, mobile navigation, and product refinements and typography. Monospace is reserved for the terminal and command palette.
 - `portfolio.js`: story copy for the four workbench products, 16 chapters, direct demo links, chapter navigation, email copy and mobile menu.
-- `demos/`: the four workbench demos (`demos.js`, `demos.css`), their data, and `lab.css`, shared by the two pages below.
-- `good-enough/`: a tool for checking a sample of an AI's work from a spreadsheet and deciding if it can run alone.
-- `insure-ai/`: an insurance pool for AI agents, and how much testing an agent needs before it acts alone.
-- `language-tax/`: a world map of what the same text costs in each language, per tokenizer.
-- `nano-llm/`: a transformer that runs in the browser, with every letter editable.
-- `judge/`: grade eight support chats, then compare with the AI judge.
+- `demos/`: the four workbench demos (`demos.js`, `demos.css`), their data, and `lab.css`, shared by the project pages.
+- `is-this-legal/`: a copy of the `isthislegal` repository's page. Change it there, then copy `index.html`, `style.css`, `app.js`, `sample.js` and `core/` here.
+- `language-tax/`: a world map of LLM token ratios per language and country, on seven tokenizers.
+- `nano-llm/`: a transformer that runs in the browser, launched with more ceremony than it deserves.
+- `privacy/`: what the site collects. Microsoft Clarity loads only after a visitor agrees.
+- `good-enough/`, `judge/`, `insure-ai/`: redirects from retired projects.
 - `tools/`, `tests/`: scripts that build the demo data and model weights, and the checks for them. See `tools/README.md`.
 - `motion.js`: the shared event-driven reveal, tilt, and transition system. Respects reduced motion and cancels transient effects when the tab is hidden.
 - `icon.svg`: vector browser icon.
 
-Keep product links and professional claims aligned with the underlying projects. Demo panels illustrate behavior using fixed sample data; they do not contact those products, verify an identity, or create delivery permissions. The page uses existing Google Fonts and Microsoft Clarity integrations.
+Keep product links and professional claims aligned with the underlying projects. Demo panels illustrate behavior using fixed sample data; they do not contact those products, verify an identity, or create delivery permissions. The page uses Google Fonts and, with consent, Microsoft Clarity.
 
 ## Verification
 
@@ -72,8 +72,12 @@ Selected projects now opens with Drizzle, followed by Auxiliaire, Low Cortisol U
 
 Validation covered project order, internal anchors, JavaScript syntax, the embedded evidence tabs and the round trip from portfolio to sample workspace and back.
 
-## Working demos and two new projects — 24 December 2026
+## Working demos and project pages, 25 December 2026
 
-The catalogue has nine cards: Good Enough, The language tax, Can you insure an AI?, Drizzle, Auxiliaire, Nano LLM, Judge the Judge, Delivery Delegate and Low Cortisol UX. Four open in the workbench. Good Enough, The language tax, Can you insure an AI?, Nano LLM and Judge the Judge have their own pages. Card images are screenshots of the products.
+The catalogue has seven cards: Drizzle, Is this legal?, The language tax, Auxiliaire, Nano LLM, Delivery Delegate and Low Cortisol UX. Four open in the workbench. Is this legal?, The language tax and Nano LLM have their own pages. Card images are screenshots of the products.
 
-The workbench demos replaced fixed two- or three-state previews. Drizzle browses 150 graded sample chats, Auxiliaire searches 42 decisions and shows their transcript lines, Low Cortisol UX loses and restores a form and fits a photo to an upload limit, and Delivery Delegate applies the prototype's pickup rules. Everything runs in the visitor's browser. A visitor's photo, prompt and grades never leave it.
+Drizzle is the evals product. Its demo browses 150 graded sample chats, tests each check against a release limit and lets a visitor grade ten answers blind to measure the judge. Good Enough and Judge the Judge were folded into it. Can you insure an AI? was removed because it rested on simulated numbers.
+
+Auxiliaire searches 42 decisions and shows their transcript lines, Low Cortisol UX loses and restores a form and fits a photo to an upload limit, and Delivery Delegate applies the prototype's pickup rules. Everything runs in the visitor's browser.
+
+Technical projects use technical copy: LLMs, tokenizers and token ratios, not "AI". Nano LLM is the exception and speaks in the terminal's voice.

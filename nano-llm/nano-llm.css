@@ -1,3 +1,50 @@
+/* A frontier-lab launch page, for a model that has read one author. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.launch { padding-block: clamp(36px, 7vw, 88px) 36px; text-align: center; }
+.launch h1 { font-size: clamp(44px, 10.5vw, 148px); font-weight: 600; line-height: 1; letter-spacing: -.055em; }
+.launch-line { margin-top: 22px; font-size: clamp(18px, 2.2vw, 24px); }
+.boot { min-height: 8.6em; margin-top: 30px; padding: 0; list-style: none; color: var(--dim); font-size: 15px; line-height: 1.7; }
+.boot li:last-child { color: var(--lime); }
+.chat { max-width: 780px; margin-inline: auto; padding: 20px; border-radius: 22px; background: var(--panel); }
+.log { height: 400px; padding: 8px 6px 18px; overflow-y: auto; overscroll-behavior: contain; }
+.log:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; border-radius: 12px; }
+.you { width: fit-content; max-width: 82%; margin: 22px 0 18px auto; padding: 10px 18px; border-radius: 18px 18px 4px 18px; background: #29322a; overflow-wrap: anywhere; }
+.nano-words { font: 400 clamp(21px, 2.6vw, 27px)/1.4 var(--serif); white-space: pre-line; overflow-wrap: anywhere; }
+.nano[aria-busy=true] .nano-words::after { content: ''; display: inline-block; width: .5em; height: .9em; margin-left: 3px; vertical-align: -.08em; background: var(--lime); }
+.aside { margin-top: 12px; color: var(--lime); font-size: 15px; }
+.thinking { margin-top: 4px; color: var(--dim); font-size: 15px; }
+.thinking summary { width: fit-content; padding-block: 8px; cursor: pointer; }
+.thinking ol { margin-top: 6px; padding-left: 22px; }
+.tries { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tries button { min-height: 44px; padding: 0 16px; border: 1px solid #414b42; border-radius: 22px; background: none; font-size: 15px; }
+.tries button:hover { border-color: var(--lime); }
+#ask { display: flex; border: 1px solid #505a50; border-radius: 14px; background: var(--bg); }
+#ask:focus-within { border-color: var(--lime); }
+#ask input { flex: 1; min-width: 0; padding: 14px 18px; border: 0; background: none; outline: none; }
+#ask input::placeholder { color: var(--dim); }
+#ask button { min-width: 84px; min-height: 46px; margin: 4px; border: 0; border-radius: 10px; background: var(--lime); color: var(--ink); font-weight: 700; }
+#ask button:disabled { background: #3b433b; color: var(--dim); cursor: default; }
+.fine { margin-top: 12px; color: var(--dim); font-size: 14px; text-align: center; }
+.bench { margin-top: 104px; }
+.bench > p { max-width: 60ch; margin-block: 16px 22px; color: var(--dim); }
+.table-scroll { overflow-x: auto; }
+#bench { width: 100%; min-width: 680px; margin-top: 28px; border-collapse: collapse; }
+#bench :is(th, td) { padding: 15px 20px 15px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; }
+#bench thead th { color: var(--dim); font-size: 15px; }
+#bench tbody th { width: 22%; font-weight: 600; }
+#bench tbody td:nth-child(2) { width: 25%; color: var(--dim); }
+#bench .said { font: 400 19px/1.4 var(--serif); }
+#bench .mark { width: 90px; padding-right: 0; color: var(--dim); }
+#bench .mark[data-ok=true] { color: var(--lime); font-weight: 700; }
+#bench .mark[data-ok=false] { color: #ff8a70; font-weight: 700; }
+.bench > .bench-result { min-height: 1.6em; color: var(--text); font-size: 20px; }
+.wins { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; }
+.wins dt { font-weight: 600; }
+.wins dd { max-width: 46ch; color: var(--dim); }
+.serious { margin-top: 112px; padding-bottom: 40px; }
+.serious p { max-width: 66ch; margin-top: 16px; color: var(--dim); }
+@media (max-width: 620px) { .chat { margin-inline: -8px; padding: 14px; } .log { height: 380px; } .wins { grid-template-columns: 1fr; } .bench, .serious { margin-top: 72px; } .tries { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .tries button { flex: none; } }
+
 .writer form { display: grid; grid-template-columns: 1fr auto; gap: 10px 40px; align-items: end; }
 .writer form > label { grid-column: 1 / -1; font-weight: 600; }
 .prompt-row { display: flex; border: 1px solid #505a50; border-radius: 12px; background: var(--panel); }

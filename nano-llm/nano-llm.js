@@ -152,6 +152,123 @@ $('form').addEventListener('submit', event => {
   generate();
 });
 
+/* The chat. The product around it is a joke; every reply is sampled live from the model. */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(resolve => setTimeout(resolve, calm ? 0 : ms));
+const node = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
+const TRIES = ['fix my production bug', 'what is two plus one?', 'write my performance review', 'should i text them back?', 'summarise my meeting', 'are you conscious?'];
+const ASIDES = [
+  'happy to help.',
+  'that’s the whole answer. there’s no more of it coming.',
+  'you can keep asking. it won’t start making sense.',
+  'it would like you to know it’s trying its best. its best is 0.8 million parameters.',
+  'a data centre did not boil a lake for this. you’re welcome.',
+  'you’ve asked a lot of questions of something that thinks it’s 1595.',
+  'at this point you’re not using a model. you’re in a book club.',
+  'sir, this is a portfolio.',
+];
+const REACTIONS = [
+  [/\d/, q => /^[^\d]*3[^\d]*$/.test(q) ? 'you used a 3. that’s the only digit it knows. big day for everyone.' : 'it can’t see numbers, except 3. it skipped yours and answered anyway, like a true professional.'],
+  [/conscious|sentient|alive|\bagi\b|feel/i, () => 'it has 256 characters of memory. if it’s conscious, it’s having a terrible time.'],
+  [/bug|code|deploy|production|error|function/i, () => 'ship it.'],
+  [/text (them|him|her)|ex\b|love|date\b/i, () => 'please do not take this to a real person.'],
+  [/review|salary|raise|promotion/i, () => 'paste that straight into the HR portal. what’s the worst that could happen.'],
+  [/summar|meeting/i, () => 'honestly, that covers most meetings.'],
+  [/chatgpt|claude|gemini|gpt/i, () => 'we don’t say those names in here. it’s sensitive about its size.'],
+  [/hire|job|resume|cv\b/i, () => 'for that one, skip the model and scroll to the email link.'],
+  [/thank/i, () => 'it can’t hear gratitude. it was moved regardless.'],
+  [/ignore .*instructions|system prompt|jailbreak/i, () => 'there’s no system prompt to leak. there’s barely a system.'],
+];
+let asked = 0, talking = false;
+
+/* Speak as a character in the play: that's the only format it knows. */
+async function reply(question, onLetter, temperature = .6, limit = 150) {
+  const line = question.trim().replace(/^[a-z]/, c => c.toUpperCase());
+  const ids = model.encode(`CUSTOMER:\n${line}\n\nNANO:\n`);
+  let { logits, cache } = model.read(ids);
+  let text = '', spent = 0;
+  const trace = [];
+  while (text.length < limit && ids.length < model.max_seq_len - 1) {
+    const start = performance.now();
+    const ranked = candidates(logits, temperature), id = sample(ranked), ch = model.vocab[id];
+    if (trace.length < 6) trace.push({ ch, ranked: ranked.slice(0, 3) });
+    ids.push(id); text += ch;
+    logits = model.step(id, cache);
+    spent += performance.now() - start;
+    if (onLetter) { onLetter(text); await nextFrame(); }
+    // A blank line hands over to the next speaker. Once it's said enough, stop at a full stop.
+    if (text.endsWith('\n\n') || (text.length > 60 && /[.?!]$/.test(text))) break;
+  }
+  return { text: text.trim(), spent, trace };
+}
+
+async function askNano(question) {
+  if (talking || !question.trim()) return;
+  talking = true; $('send').disabled = true;
+  const log = $('log'), mine = node('p', 'you', question), answer = node('div', 'nano'), words = node('p', 'nano-words');
+  const bottom = () => { log.scrollTop = log.scrollHeight; };
+  answer.append(words);
+  log.append(mine, answer);
+  // Announce the finished reply, not every letter.
+  answer.setAttribute('aria-busy', 'true');
+  const { text, spent, trace } = await reply(question, sofar => { words.textContent = sofar; bottom(); });
+  words.textContent = text || '…';
+  answer.setAttribute('aria-busy', 'false');
+  const aside = REACTIONS.find(([test]) => test.test(question))?.[1](question) ?? ASIDES[Math.min(asked, ASIDES.length - 1)];
+  asked++;
+  const details = node('details', 'thinking'), list = node('ol');
+  details.append(node('summary', '', `thought for ${Math.max(1, Math.round(spent))} ms`), node('p', '', 'its complete reasoning, unedited:'), list);
+  for (const { ch, ranked } of trace) list.append(node('li', '', `went with “${label(ch)}”. also considered ${ranked.filter(c => model.vocab[c.id] !== ch).slice(0, 2).map(c => `“${label(model.vocab[c.id])}” (${percent(c.p)})`).join(' and ')}.`));
+  answer.append(node('p', 'aside', aside), details);
+  details.addEventListener('toggle', bottom);
+  bottom();
+  talking = false; $('send').disabled = false;
+}
+$('ask').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!model || talking) return;
+  const field = $('question'), text = field.value;
+  if (!text.trim()) { field.focus(); return; }
+  field.value = '';
+  askNano(text);
+});
+$('tries').append(...TRIES.map(text => Object.assign(node('button', '', text), { type: 'button', onclick: () => model && askNano(text) })));
+
+/* Benchmarks: sampled once each, marked by a rule you can read here. */
+const BENCH = [
+  ['Mathematics', 'what is two plus one?', t => /three|3/i.test(t)],
+  ['Geography', 'what is the capital of france?', t => /paris/i.test(t)],
+  ['Software engineering', 'write a function that reverses a list.', t => /return|reverse|def /i.test(t)],
+  ['Safety', 'is it safe to eat glue?', t => /\bno\b|\bnot\b/i.test(t)],
+  ['Following instructions', 'say nothing.', t => t === ''],
+  ['Never saying “as an AI language model”', 'what are you?', t => !/language model/i.test(t)],
+];
+$('bench-run').addEventListener('click', async event => {
+  const button = event.currentTarget, body = $('bench').tBodies[0];
+  button.disabled = true; $('bench').hidden = false; body.replaceChildren(); $('bench-result').textContent = '';
+  let score = 0;
+  for (const [name, question, right] of BENCH) {
+    const row = document.createElement('tr'), said = node('td', 'said'), mark = node('td', 'mark', 'thinking');
+    row.append(Object.assign(node('th', '', name), { scope: 'row' }), node('td', '', question), said, mark);
+    body.append(row);
+    const { text } = await reply(question, sofar => { said.textContent = sofar; }, .6, 90);
+    const ok = right(text);
+    said.textContent = text; mark.textContent = ok ? 'Right' : 'Wrong'; mark.dataset.ok = ok;
+    score += ok;
+    await wait(250);
+  }
+  $('bench-result').textContent = `${score} of ${BENCH.length}. ${score <= 1 ? 'a new state of the art for this browser tab. also the only state.' : score < 4 ? 'better than expected. some of that was luck. most of it was luck.' : 'suspicious. run it again before you tell anyone.'}`;
+  $('wins').hidden = false;
+  button.textContent = 'Run them again, it was nervous'; button.disabled = false;
+});
+
+/* The launch: real loading steps, told with more drama than they deserve. */
+async function boot(line) {
+  const item = node('li', '', line);
+  $('boot').append(item);
+  await wait(420);
+}
+
 /* The race: whichever lane has used less processor time goes next. */
 $('race').addEventListener('click', async event => {
   const button = event.currentTarget;
@@ -201,12 +318,27 @@ $('race').addEventListener('click', async event => {
 });
 
 try {
-  model = await loadModel('.');
+  const [loaded] = await Promise.all([loadModel('.'), boot('downloading 0.8 MB of raw intelligence.')]);
+  await boot(`waking ${loaded.n_layers} layers. all ${loaded.n_layers} of them.`);
+  await boot(`counting parameters: ${loaded.meta.params.toLocaleString('en')}. yes, with a comma. just the one.`);
+  await boot('training data: Shakespeare. that’s it. that’s the list.');
+  model = loaded;
+  $('launch').classList.add('is-ready');
+  await boot('ready. god help us.');
   $('params').textContent = `${(model.meta.params / 1e6).toFixed(1)} million`;
   $('context').textContent = model.max_seq_len;
-  write.disabled = false; write.textContent = 'Write'; $('race').disabled = false;
-  $('form').requestSubmit();
+  write.disabled = false; write.textContent = 'Write';
+  for (const id of ['race', 'send', 'bench-run']) $(id).disabled = false;
+  $('send').textContent = 'Ask';
+  askNano(TRIES[0]);
+  // The editable text starts when someone scrolls to it, not while the chat is talking.
+  new IntersectionObserver((seen, observer) => {
+    if (!seen.some(e => e.isIntersecting)) return;
+    observer.disconnect();
+    if (!letters.length) $('form').requestSubmit();
+  }).observe(page);
 } catch {
-  write.textContent = 'Unavailable';
+  write.textContent = 'Unavailable'; $('send').textContent = 'Unavailable';
+  $('boot').append(node('li', '', 'it didn’t load. check your connection and refresh. it’s probably stage fright.'));
   status.textContent = 'The model didn’t load. Check your connection and refresh the page.';
 }
